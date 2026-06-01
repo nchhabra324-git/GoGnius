@@ -220,7 +220,7 @@ const Assignments = () => {
                         <strong>{task.score}</strong>
                       </div>
                     ) : (
-                      <button className={`btn-action ${task.status === 'urgent' || task.status === 'overdue' ? 'btn-primary' : 'btn-secondary'}`}>
+                      <button className={`btn-action ${task.status === 'urgent' || task.status === 'overdue' ? 'btn-dark' : 'btn-secondary'}`}>
                         <PlayCircle size={14} /> 
                         {task.status === 'submitted' ? 'View Submission' : 'Start Assignment'}
                       </button>

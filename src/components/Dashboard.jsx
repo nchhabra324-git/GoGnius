@@ -10,24 +10,24 @@ import {
 
 const Dashboard = () => {
   return (
-    <div className="dash-layout">
+    <div className="layout-base">
 
       {/* Sidebar */}
-      <aside className="dash-sidebar">
-        <div className="dash-logo">
+      <aside className="sidebar-base">
+        <div className="logo-base">
           Go<span className="text-green">Gnius</span>
         </div>
 
-        <nav className="dash-nav">
-          <Link to="/dashboard" className="dash-nav-item active"><Home size={18} /> Dashboard</Link>
-          <Link to="/learning" className="dash-nav-item"><BookOpen size={18} /> My Learning</Link>
-          <Link to="/assignments" className="dash-nav-item"><FileText size={18} /> Assignments</Link>
-          <Link to="/leaderboard" className="dash-nav-item"><Trophy size={18} /> Leaderboard</Link>
-          <Link to="/challenges" className="dash-nav-item"><Target size={18} /> Challenges</Link>
-          <Link to="/performance" className="dash-nav-item"><Activity size={18} /> Performance</Link>
+        <nav className="nav-base">
+          <Link to="/dashboard" className="nav-item-base active"><Home size={18} /> Dashboard</Link>
+          <Link to="/learning" className="nav-item-base"><BookOpen size={18} /> My Learning</Link>
+          <Link to="/assignments" className="nav-item-base"><FileText size={18} /> Assignments</Link>
+          <Link to="/leaderboard" className="nav-item-base"><Trophy size={18} /> Leaderboard</Link>
+          <Link to="/challenges" className="nav-item-base"><Target size={18} /> Challenges</Link>
+          <Link to="/performance" className="nav-item-base"><Activity size={18} /> Performance</Link>
         </nav>
 
-        <div className="dash-premium">
+        <div className="premium-base">
           <Zap size={20} color="#059669" className="premium-icon" />
           <h4>Go Premium</h4>
           <p>Unlock elite features and accelerate your learning.</p>
@@ -36,19 +36,19 @@ const Dashboard = () => {
       </aside>
 
       {/* Main Column Area */}
-      <main className="dash-main">
+      <main className="main-base">
 
         {/* Top Header */}
-        <header className="dash-header">
-          <div className="dash-search">
+        <header className="header-base">
+          <div className="search-base">
             <Search size={16} className="text-gray" />
             <input type="text" placeholder="Search for courses, skills or topics..." />
           </div>
 
-          <div className="dash-profile">
+          <div className="profile-nav-base">
             <Bell size={18} className="text-gray cursor-pointer hover-effect" />
-            <div className="profile-btn">
-              <div className="avatar-img"></div>
+            <div className="profile-btn-base">
+              <div className="avatar-img-base"></div>
               <span>Swayam</span>
               <ChevronDown size={14} className="text-gray" />
             </div>
