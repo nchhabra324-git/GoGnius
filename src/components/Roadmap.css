@@ -1,0 +1,459 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --green: #059669;
+  --green-light: #d1fae5;
+  --green-hover: #047857;
+  --bg-gray: #f8fafc;
+  --border: #e2e8f0;
+  --text-dark: #0f172a;
+  --text-gray: #64748b;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02);
+  --hover-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+/* Base App Layout Rules (Reused Structure) */
+.layout-base {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: var(--bg-gray);
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+p,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+button {
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.text-green {
+  color: var(--green);
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.hover-effect:hover {
+  color: var(--text-dark);
+}
+
+/* --- Reused Sidebar & Header --- */
+.sidebar-base {
+  width: 250px;
+  background: white;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.25rem;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.logo-base {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  margin-bottom: 2rem;
+  color: var(--text-dark);
+  flex-shrink: 0;
+}
+
+.nav-base {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.nav-item-base {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 8px;
+  color: var(--text-gray);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.nav-item-base.active,
+.nav-item-base:hover {
+  background-color: #f0fdf4;
+  color: var(--green);
+  font-weight: 600;
+}
+
+.premium-base {
+  background: linear-gradient(145deg, #f0fdf4 0%, #ffffff 100%);
+  border: 1px solid var(--green-light);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
+  margin-top: auto;
+}
+
+.premium-icon {
+  background: white;
+  padding: 6px;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);
+  margin-bottom: 0.5rem;
+}
+
+.premium-base h4 {
+  margin: 0 0 0.25rem 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.premium-base p {
+  font-size: 0.65rem;
+  color: var(--text-gray);
+  margin-bottom: 0.8rem;
+  line-height: 1.4;
+}
+
+.btn-upgrade {
+  width: 100%;
+  padding: 0.6rem;
+  background: var(--green);
+  color: white;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.2);
+  transition: background 0.2s;
+}
+
+.btn-upgrade:hover {
+  background: var(--green-hover);
+}
+
+.main-base {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.header-base {
+  height: 70px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2.5rem;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  z-index: 5;
+  flex-shrink: 0;
+}
+
+.search-base {
+  display: flex;
+  align-items: center;
+  background: var(--bg-gray);
+  padding: 0.6rem 1.2rem;
+  border-radius: 20px;
+  width: 350px;
+  border: 1px solid transparent;
+  transition: border 0.2s;
+}
+
+.search-base:focus-within {
+  border: 1px solid var(--green-light);
+  background: white;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.05);
+}
+
+.search-base input {
+  border: none;
+  background: transparent;
+  outline: none;
+  margin-left: 0.5rem;
+  font-size: 0.85rem;
+  width: 100%;
+  color: var(--text-dark);
+}
+
+.profile-nav-base {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.profile-btn-base {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.avatar-img-base {
+  width: 32px;
+  height: 32px;
+  background: url('https://i.pravatar.cc/100?img=11') center/cover;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Roadmap Specific Styles --- */
+.rm-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  /* ALLOWS SCROLLING FOR TIMELINE */
+  padding: 2rem 3rem 4rem 3rem;
+}
+
+/* Header Area */
+.rm-back-link {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-gray);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  transition: color 0.2s;
+  width: max-content;
+}
+
+.rm-back-link:hover {
+  color: var(--text-dark);
+}
+
+.rm-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 3rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2rem;
+}
+
+.tag-lang {
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 0.65rem;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  display: inline-block;
+  margin-bottom: 0.8rem;
+}
+
+.rm-title-info h2 {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--text-dark);
+  letter-spacing: -0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.rm-title-info p {
+  font-size: 0.95rem;
+  color: var(--text-gray);
+  font-weight: 500;
+}
+
+.rm-start-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--text-dark);
+  color: white;
+  padding: 0.8rem 1.5rem;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s;
+}
+
+.rm-start-btn:hover {
+  transform: translateY(-2px);
+  background: #1e293b;
+}
+
+/* Timeline Wrapper */
+.rm-timeline-wrapper {
+  position: relative;
+  padding-left: 2rem;
+}
+
+/* The thick grey backbone line connecting the stages */
+.rm-timeline-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 25px;
+  /* Aligns exactly with the stage-dots */
+  width: 2px;
+  background: var(--border);
+  z-index: 1;
+}
+
+/* Stages (Beginner, Inter, Adv) */
+.rm-stage {
+  position: relative;
+  margin-bottom: 3rem;
+  z-index: 2;
+}
+
+.rm-stage-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  background: white;
+  padding-top: 10px;
+}
+
+.stage-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px white;
+  z-index: 3;
+}
+
+.rm-stage-header h3 {
+  font-size: 1.3rem;
+  font-weight: 900;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stage-line {
+  flex: 1;
+  height: 2px;
+  opacity: 0.2;
+}
+
+/* Horizontal divider */
+
+/* Module Cards Grid */
+.rm-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  padding-left: 3rem;
+  /* Indents cards away from timeline spine */
+}
+
+.rm-module-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--hover-shadow);
+  border-color: #cbd5e1;
+  cursor: pointer;
+}
+
+.mod-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1rem;
+}
+
+.mod-number {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.mod-check {
+  transition: color 0.2s;
+}
+
+.rm-module-card:hover .mod-check {
+  color: var(--green);
+}
+
+/* Subtle hover interact */
+
+.mod-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 1rem;
+  line-height: 1.3;
+  letter-spacing: -0.3px;
+}
+
+/* Topic Pills */
+.mod-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.mod-topic-tag {
+  background: var(--bg-gray);
+  color: var(--text-gray);
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #f1f5f9;
+}
+
+/* End State */
+.end-stage {
+  margin-bottom: 0;
+}
+
+.end-stage h3 {
+  color: var(--text-dark);
+}
+
+.end-dot {
+  background: var(--text-dark);
+}

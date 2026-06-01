@@ -1,0 +1,376 @@
+/* Global Responsive Adjustments for Mobile and Tablet */
+
+/* ========== Mobile (max-width: 768px) ========== */
+@media screen and (max-width: 768px) {
+
+  /* --- Layout Overrides --- */
+  .dash-layout,
+  .learn-layout,
+  .layout-base {
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+  }
+
+  .dash-sidebar,
+  .learn-sidebar,
+  .sidebar-base {
+    width: 100% !important;
+    padding: 1rem !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border);
+    height: auto !important;
+    align-items: center;
+  }
+
+  .dash-logo,
+  .learn-logo,
+  .logo-base {
+    margin-bottom: 1rem !important;
+  }
+
+  .dash-nav,
+  .learn-nav,
+  .nav-base {
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    width: 100%;
+    padding-bottom: 0.5rem;
+    gap: 0.5rem !important;
+  }
+
+  .dash-nav-item,
+  .learn-nav-item,
+  .nav-item-base {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Hide premium ad on mobile nav */
+  .dash-premium,
+  .learn-premium,
+  .premium-base {
+    display: none !important;
+  }
+
+  .dash-main,
+  .learn-main,
+  .main-base {
+    overflow-y: visible !important;
+    height: auto !important;
+    flex: 1 1 auto;
+  }
+
+  /* --- Headers --- */
+  .dash-header,
+  .learn-header,
+  .header-base {
+    flex-direction: column;
+    height: auto !important;
+    padding: 1rem !important;
+    gap: 1rem;
+    align-items: stretch !important;
+  }
+
+  .dash-search,
+  .learn-search,
+  .search-base {
+    width: 100% !important;
+  }
+
+  .dash-profile,
+  .learn-profile-nav,
+  .profile-nav-base {
+    justify-content: space-between;
+  }
+
+  /* --- Dashboard Grid --- */
+  .dash-grid {
+    flex-direction: column !important;
+    height: auto !important;
+    padding: 1rem !important;
+  }
+
+  .dash-left-pane {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  .dash-right-pane {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .row-split {
+    flex-direction: column !important;
+  }
+
+  .progress-content {
+    flex-direction: column !important;
+    gap: 1rem !important;
+  }
+
+  .bar-labels {
+    flex-wrap: wrap !important;
+    gap: 0.3rem !important;
+  }
+
+  .ai-input {
+    padding: 0.5rem 1rem !important;
+    gap: 0.5rem;
+  }
+
+  .ai-input input {
+    min-width: 0;
+  }
+
+  .skills-circles {
+    flex-direction: column !important;
+    gap: 1rem;
+  }
+
+  .assign-cards {
+    flex-direction: column !important;
+  }
+
+  .streak-graph {
+    margin-top: 2rem !important;
+  }
+
+  /* --- My Learning --- */
+  .learn-grid {
+    grid-template-columns: 1fr !important;
+    padding: 1rem !important;
+  }
+
+  .learn-page-intro {
+    flex-direction: column !important;
+    gap: 1rem !important;
+    padding: 1rem !important;
+    align-items: flex-start !important;
+  }
+
+  /* --- Roadmap --- */
+  .rm-body {
+    padding: 1rem !important;
+  }
+
+  .rm-title-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 1rem;
+  }
+
+  .rm-modules {
+    grid-template-columns: 1fr !important;
+    padding-left: 2rem !important;
+    /* adjust for timeline */
+  }
+
+  /* --- Practice --- */
+  .prac-body {
+    flex-direction: column !important;
+    height: auto !important;
+  }
+
+  .prac-left-col {
+    padding: 1rem !important;
+    height: auto !important;
+    overflow-y: visible !important;
+  }
+
+  .prac-right-col {
+    width: 100% !important;
+    padding: 1rem !important;
+    height: auto !important;
+  }
+
+  .prac-widgets-grid {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .span-full {
+    grid-column: span 1 !important;
+  }
+
+  .prac-header-content {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 1rem;
+  }
+
+  .options-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .speaker-actions {
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+
+  .speaker-actions button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  .audio-prompt {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.8rem !important;
+  }
+
+  /* --- Hero Page --- */
+  .navbar {
+    position: relative !important;
+  }
+
+  .nav-container {
+    padding: 1rem !important;
+    flex-direction: column;
+    align-items: center !important;
+    gap: 1rem !important;
+  }
+
+  .nav-links {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 0.8rem !important;
+    font-size: 0.8rem !important;
+  }
+
+  .hero-main {
+    flex-direction: column !important;
+    gap: 3rem !important;
+    padding: 2rem 0 !important;
+  }
+
+  .hero-text-content {
+    text-align: center;
+    align-items: center;
+  }
+
+  .main-title {
+    font-size: 2.5rem !important;
+  }
+
+  .button-group {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .robot-wrapper {
+    width: 300px !important;
+    height: 300px !important;
+    transform: scale(0.8);
+  }
+
+  .floating-card {
+    display: none !important;
+    /* Hide floating cards on mobile for cleaner look */
+  }
+
+  .stats-container {
+    flex-direction: column !important;
+    gap: 1.5rem !important;
+    padding: 1.5rem !important;
+  }
+
+  .stat-divider {
+    width: 100% !important;
+    height: 1px !important;
+  }
+
+  .features-grid,
+  .courses-grid,
+  .pricing-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .about-container {
+    flex-direction: column !important;
+    gap: 2rem !important;
+  }
+}
+
+/* ========== Tablet (769px - 1024px) ========== */
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+
+  /* Layout */
+  .dash-grid,
+  .learn-grid {
+    padding: 1.5rem !important;
+  }
+
+  .dash-right-pane {
+    width: 250px !important;
+    /* Shrink right pane slightly */
+  }
+
+  .row-split {
+    flex-direction: column !important;
+  }
+
+  .skills-circles {
+    padding: 1rem 0 !important;
+  }
+
+  .assign-cards {
+    flex-wrap: wrap;
+  }
+
+  .assign-card {
+    flex: 1 1 45% !important;
+  }
+
+  /* My Learning & Roadmap */
+  .learn-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .rm-modules {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Practice */
+  .prac-right-col {
+    width: 300px !important;
+  }
+
+  .prac-widgets-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Hero */
+  .hero-main {
+    gap: 2rem !important;
+  }
+
+  .main-title {
+    font-size: 3rem !important;
+  }
+
+  .robot-wrapper {
+    transform: scale(0.9);
+  }
+
+  .features-grid,
+  .courses-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .pricing-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .about-container {
+    flex-direction: column !important;
+  }
+}
+
+/* Fix for specific flex overflows */
+.flex-1,
+.flex-2 {
+  min-width: 0;
+}
