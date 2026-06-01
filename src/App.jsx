@@ -6,7 +6,8 @@ import MyLearning from './components/MyLearning';
 import Assignments from './components/Assignments'; 
 import Leaderboard from './components/Leaderboard'; 
 import Challenges from './components/Challenges'; 
-import Performance from './components/Performance'; // Added Import
+import Performance from './components/Performance'; 
+import AdminPanel from './components/AdminPanel'; // Added Import
 import EnglishRoadmap from './components/EnglishRoadmap'; 
 import MathsRoadmap from './components/MathsRoadmap'; 
 import AptitudeRoadmap from './components/AptitudeRoadmap'; 
@@ -24,7 +25,8 @@ function App() {
         <Route path="/assignments" element={<Assignments />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/challenges" element={<Challenges />} />
-        <Route path="/performance" element={<Performance />} /> {/* Added Route */}
+        <Route path="/performance" element={<Performance />} /> 
+        <Route path="/admin" element={<AdminPanel />} /> {/* Added Admin Route */}
         
         {/* Curriculum Roadmaps */}
         <Route path="/roadmap/english" element={<EnglishRoadmap />} />

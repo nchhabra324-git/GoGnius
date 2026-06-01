@@ -4,7 +4,7 @@ import './Hero.css';
 import {
   ArrowRight, User, BookOpen, Globe, Award, MessageSquare,
   TrendingUp, CheckCircle, Target, Brain, Calculator, Lightbulb,
-  Check, Star, Shield
+  Check, Star, Shield, ShieldAlert
 } from 'lucide-react';
 
 const Hero = () => {
@@ -26,9 +26,31 @@ const Hero = () => {
             <li><a href="#pricing">Pricing</a></li>
             <li><a href="#about">About</a></li>
           </ul>
-          <button className="btn-primary" onClick={() => navigate('/dashboard')}>
-            Dashboard <ArrowRight size={18} />
-          </button>
+          
+          {/* Admin & Dashboard Buttons */}
+          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+            <button 
+              onClick={() => navigate('/admin')} 
+              style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '0.5rem', 
+                background: 'white', 
+                border: '1px solid #e2e8f0', 
+                padding: '0.6rem 1.2rem', 
+                borderRadius: '8px', 
+                color: '#0f172a', 
+                fontWeight: '600', 
+                cursor: 'pointer',
+                fontSize: '0.9rem'
+              }}
+            >
+              <ShieldAlert size={16} /> Admin Panel
+            </button>
+            <button className="btn-primary" onClick={() => navigate('/dashboard')}>
+              Dashboard <ArrowRight size={18} />
+            </button>
+          </div>
         </div>
       </nav>
 
@@ -49,7 +71,7 @@ const Hero = () => {
               </p>
 
               <div className="button-group">
-                <button className="btn-primary">
+                <button className="btn-primary" onClick={() => navigate('/dashboard')}>
                   <User size={18} /> Start Learning Now
                 </button>
                 <a href="#courses" className="btn-secondary" style={{ textDecoration: 'none' }}>
@@ -205,7 +227,7 @@ const Hero = () => {
                   <li><Check size={14} className="text-green" /> Native accent training</li>
                   <li><Check size={14} className="text-green" /> Real-time grammar correction</li>
                 </ul>
-                <button className="btn-outline-green">View Syllabus</button>
+                <button className="btn-outline-green" onClick={() => navigate('/roadmap/english')}>View Syllabus</button>
               </div>
             </div>
 
@@ -225,7 +247,7 @@ const Hero = () => {
                   <li><Check size={14} className="text-green" /> Step-by-step breakdowns</li>
                   <li><Check size={14} className="text-green" /> Infinite practice quizzes</li>
                 </ul>
-                <button className="btn-outline-green">View Syllabus</button>
+                <button className="btn-outline-green" onClick={() => navigate('/roadmap/maths')}>View Syllabus</button>
               </div>
             </div>
 
@@ -245,7 +267,7 @@ const Hero = () => {
                   <li><Check size={14} className="text-green" /> Speed optimization tricks</li>
                   <li><Check size={14} className="text-green" /> Mock interview scenarios</li>
                 </ul>
-                <button className="btn-outline-green">View Syllabus</button>
+                <button className="btn-outline-green" onClick={() => navigate('/roadmap/aptitude')}>View Syllabus</button>
               </div>
             </div>
           </div>
@@ -272,7 +294,7 @@ const Hero = () => {
                 <li><Check size={16} className="text-green" /> Standard progress tracking</li>
                 <li className="disabled"><Check size={16} /> No certificates</li>
               </ul>
-              <button className="btn-secondary w-100">Get Started Free</button>
+              <button className="btn-secondary w-100" onClick={() => navigate('/dashboard')}>Get Started Free</button>
             </div>
 
             <div className="pricing-card premium">
@@ -286,7 +308,7 @@ const Hero = () => {
                 <li><Check size={16} className="text-green" /> Advanced analytics & tracking</li>
                 <li><Check size={16} className="text-green" /> Verified Certificates</li>
               </ul>
-              <button className="btn-primary w-100">Upgrade to Pro</button>
+              <button className="btn-primary w-100" onClick={() => navigate('/dashboard')}>Upgrade to Pro</button>
             </div>
           </div>
         </div>
