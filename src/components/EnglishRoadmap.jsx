@@ -1,9 +1,9 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import './Roadmap.css';
 import { 
   Home, BookOpen, FileText, Trophy, Target, Activity, 
-  Search, Bell, ChevronDown, Zap, ArrowLeft, CheckCircle2, PlayCircle
+  Search, Bell, ChevronDown, Zap, ArrowLeft, CheckCircle2, PlayCircle, Lock
 } from 'lucide-react';
 
 const englishData = [
@@ -56,16 +56,49 @@ const englishData = [
   }
 ];
 
+// Simple uncompleted circle icon component
+const Circle = ({ size, color }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle></svg>
+);
+
 const EnglishRoadmap = () => {
+  const navigate = useNavigate();
+  const [selectedModule, setSelectedModule] = useState(null);
+  
+  // Track completed chapters from local storage
+  const [completedChapters, setCompletedChapters] = useState([]);
+
+  useEffect(() => {
+    // Load progress from browser storage on mount
+    const savedProgress = JSON.parse(localStorage.getItem('completedChapters')) || [];
+    setCompletedChapters(savedProgress);
+  }, []);
+
+  const handlePracticeClick = () => {
+    if (selectedModule) {
+      // Pass both topic name and chapter ID to practice page for unlock tracking
+      navigate('/practice/english', { 
+        state: { 
+          topic: selectedModule.chapter,
+          chapterId: selectedModule.id 
+        } 
+      });
+    }
+  };
+
+  // Helper to determine if a module is unlocked
+  // Rule: Module 1 is always unlocked. Module N is unlocked if Module N-1 is completed.
+  const isModuleUnlocked = (currentId) => {
+    if (currentId === 1) return true;
+    return completedChapters.includes(currentId - 1);
+  };
+
   return (
     <div className="layout-base">
       
-      {/* --- Reused Standard Sidebar --- */}
+      {/* --- Sidebar --- */}
       <aside className="sidebar-base">
-        <div className="logo-base">
-          Go<span className="text-green">Gnius</span>
-        </div>
-        
+        <div className="logo-base">Go<span className="text-green">Gnius</span></div>
         <nav className="nav-base">
           <Link to="/dashboard" className="nav-item-base"><Home size={18} /> Dashboard</Link>
           <Link to="/learning" className="nav-item-base active"><BookOpen size={18} /> My Learning</Link>
@@ -74,7 +107,6 @@ const EnglishRoadmap = () => {
           <Link to="/challenges" className="nav-item-base"><Target size={18} /> Challenges</Link>
           <Link to="/performance" className="nav-item-base"><Activity size={18} /> Performance</Link>
         </nav>
-
         <div className="premium-base">
           <Zap size={20} color="#059669" className="premium-icon" />
           <h4>Go Premium</h4>
@@ -86,13 +118,12 @@ const EnglishRoadmap = () => {
       {/* --- Main Content Area --- */}
       <main className="main-base">
         
-        {/* Reused Header */}
+        {/* Header */}
         <header className="header-base">
           <div className="search-base">
             <Search size={16} className="text-gray" />
             <input type="text" placeholder="Search for courses, skills or topics..." />
           </div>
-          
           <div className="profile-nav-base">
             <Bell size={18} className="text-gray cursor-pointer hover-effect" />
             <div className="profile-btn-base">
@@ -106,56 +137,95 @@ const EnglishRoadmap = () => {
         {/* Roadmap Body */}
         <div className="rm-body">
           
-          {/* Breadcrumb & Title */}
           <div className="rm-header">
             <Link to="/learning" className="rm-back-link"><ArrowLeft size={16} /> Back to My Learning</Link>
             <div className="rm-title-row">
               <div className="rm-title-info">
                 <span className="tag-lang">Languages</span>
                 <h2>Advanced English Roadmap</h2>
-                <p>Follow this structured path from Grammar Foundations to Business English Mastery.</p>
+                <p>Complete chapters sequentially. Passing a quiz unlocks the next level.</p>
               </div>
-              <button className="rm-start-btn"><PlayCircle size={18} /> Start Module 1</button>
+              {/* Dynamic Practice Button */}
+              <button 
+                className="rm-start-btn" 
+                onClick={handlePracticeClick}
+                disabled={!selectedModule}
+                style={{ opacity: !selectedModule ? 0.5 : 1, cursor: !selectedModule ? 'not-allowed' : 'pointer', transition: 'all 0.2s' }}
+              >
+                <PlayCircle size={18} /> 
+                {selectedModule ? `Practice: ${selectedModule.chapter}` : "Select a Module"}
+              </button>
             </div>
           </div>
 
-          {/* Timeline Container */}
           <div className="rm-timeline-wrapper">
-            
             {englishData.map((stage, sIndex) => (
               <div key={sIndex} className="rm-stage">
                 
-                {/* Stage Header (Beginner/Intermediate/Advanced) */}
                 <div className="rm-stage-header">
                   <div className="stage-dot" style={{ backgroundColor: stage.color }}></div>
                   <h3 style={{ color: stage.color }}>{stage.level} Phase</h3>
                   <div className="stage-line" style={{ backgroundColor: stage.color }}></div>
                 </div>
 
-                {/* Modules Grid for this Stage */}
                 <div className="rm-modules">
-                  {stage.modules.map((mod, mIndex) => (
-                    <div key={mod.id} className="rm-module-card hover-lift">
-                      <div className="mod-header">
-                        <div className="mod-number" style={{ color: stage.color, backgroundColor: `${stage.color}15` }}>
-                          Module {mod.id}
+                  {stage.modules.map((mod) => {
+                    const isSelected = selectedModule?.id === mod.id;
+                    const unlocked = isModuleUnlocked(mod.id);
+                    const completed = completedChapters.includes(mod.id);
+
+                    return (
+                      <div 
+                        key={mod.id} 
+                        onClick={() => {
+                          // Only allow selecting if the module is unlocked
+                          if (unlocked) {
+                            setSelectedModule(isSelected ? null : mod);
+                          }
+                        }}
+                        className={`rm-module-card ${unlocked ? 'hover-lift' : ''} ${isSelected ? 'selected-card' : ''}`}
+                        style={{ 
+                          opacity: unlocked ? 1 : 0.6, 
+                          cursor: unlocked ? 'pointer' : 'not-allowed',
+                          borderColor: isSelected ? '#2563eb' : 'var(--border)', 
+                          boxShadow: isSelected ? '0 0 0 3px rgba(37,99,235,0.1)' : 'var(--shadow-sm)',
+                          filter: !unlocked ? 'grayscale(100%)' : 'none',
+                          transition: 'all 0.2s ease'
+                        }}
+                      >
+                        <div className="mod-header">
+                          <div className="mod-number" style={{ color: stage.color, backgroundColor: `${stage.color}15` }}>
+                            Module {mod.id}
+                          </div>
+                          
+                          {/* Dynamic Status Icon */}
+                          {completed ? (
+                            <CheckCircle2 size={20} color="#10b981" className="mod-check" />
+                          ) : !unlocked ? (
+                            <Lock size={18} color="#94a3b8" />
+                          ) : (
+                            <Circle size={18} color={isSelected ? "#2563eb" : "#cbd5e1"} />
+                          )}
                         </div>
-                        <CheckCircle2 size={18} color="#cbd5e1" className="mod-check" />
+                        
+                        <h4 className="mod-title" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          {mod.chapter}
+                          {!unlocked && <span style={{fontSize: '0.65rem', color: '#ef4444', fontWeight: '800', background: '#fee2e2', padding: '2px 6px', borderRadius: '4px'}}>LOCKED</span>}
+                        </h4>
+                        
+                        <div className="mod-topics">
+                          {mod.topics.map((topic, tIndex) => (
+                            <span key={tIndex} className="mod-topic-tag">{topic}</span>
+                          ))}
+                        </div>
                       </div>
-                      <h4 className="mod-title">{mod.chapter}</h4>
-                      <div className="mod-topics">
-                        {mod.topics.map((topic, tIndex) => (
-                          <span key={tIndex} className="mod-topic-tag">{topic}</span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
 
               </div>
             ))}
 
-            {/* Final Goal Node */}
             <div className="rm-stage end-stage">
                 <div className="rm-stage-header">
                   <div className="stage-dot end-dot"></div>
@@ -164,7 +234,6 @@ const EnglishRoadmap = () => {
             </div>
 
           </div>
-
         </div>
       </main>
     </div>
