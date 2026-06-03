@@ -12,6 +12,8 @@ import EnglishRoadmap from './components/EnglishRoadmap';
 import MathsRoadmap from './components/MathsRoadmap'; 
 import AptitudeRoadmap from './components/AptitudeRoadmap'; 
 import EnglishPractice from './components/EnglishPractice'; 
+import Auth from './components/Auth';
+import Profile from './components/Profile';
 import './App.css'; 
 
 function App() {
@@ -27,6 +29,8 @@ function App() {
         <Route path="/challenges" element={<Challenges />} />
         <Route path="/performance" element={<Performance />} /> 
         <Route path="/admin" element={<AdminPanel />} /> {/* Added Admin Route */}
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/profile" element={<Profile />} />
         
         {/* Curriculum Roadmaps */}
         <Route path="/roadmap/english" element={<EnglishRoadmap />} />

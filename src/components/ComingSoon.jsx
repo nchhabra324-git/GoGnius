@@ -12,7 +12,7 @@ const ComingSoon = ({ pageName = "This Feature" }) => {
       
       {/* --- Standard Sidebar --- */}
       <aside className="dash-sidebar">
-        <div className="dash-logo">Go<span className="text-green">Gnius</span></div>
+        <Link to="/" className="dash-logo" style={{textDecoration: "none"}}>Go<span className="text-green">Gnius</span></Link>
         <nav className="dash-nav">
           <Link to="/dashboard" className="dash-nav-item"><Home size={18} /> Dashboard</Link>
           <Link to="/learning" className="dash-nav-item"><BookOpen size={18} /> My Learning</Link>

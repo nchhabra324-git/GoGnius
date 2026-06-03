@@ -103,9 +103,9 @@ const MathsRoadmap = () => {
       
       {/* Sidebar */}
       <aside className="sidebar-base">
-        <div className="logo-base">
+        <Link to="/" className="logo-base" style={{textDecoration: "none"}}>
           Go<span className="text-green">Gnius</span>
-        </div>
+        </Link>
         
         <nav className="nav-base">
           <Link to="/dashboard" className="nav-item-base"><Home size={18} /> Dashboard</Link>

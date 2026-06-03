@@ -98,7 +98,7 @@ const Assignments = () => {
       
       {/* --- Standard Sidebar --- */}
       <aside className="sidebar-base">
-        <div className="logo-base">Go<span className="text-green">Gnius</span></div>
+        <Link to="/" className="logo-base" style={{textDecoration: "none"}}>Go<span className="text-green">Gnius</span></Link>
         <nav className="nav-base">
           <Link to="/dashboard" className="nav-item-base"><Home size={18} /> Dashboard</Link>
           <Link to="/learning" className="nav-item-base"><BookOpen size={18} /> My Learning</Link>

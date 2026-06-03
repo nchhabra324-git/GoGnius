@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Hero.css';
 import {
@@ -9,6 +9,14 @@ import {
 
 const Hero = () => {
   const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (currentUser) {
+      setUser(currentUser);
+    }
+  }, []);
 
   return (
     <div className="landing-page">
@@ -27,7 +35,7 @@ const Hero = () => {
             <li><a href="#about">About</a></li>
           </ul>
           
-          {/* Admin & Dashboard Buttons */}
+          {/* Admin, Dashboard & Auth Buttons */}
           <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
             <button 
               onClick={() => navigate('/admin')} 
@@ -50,6 +58,25 @@ const Hero = () => {
             <button className="btn-primary" onClick={() => navigate('/dashboard')}>
               Dashboard <ArrowRight size={18} />
             </button>
+            
+            <div style={{width: '1px', height: '24px', background: '#e2e8f0', margin: '0 0.5rem'}}></div>
+            
+            {user ? (
+              <button onClick={() => navigate('/profile')} style={{background: 'transparent', border: 'none', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', color: '#0f172a', fontWeight: '600', padding: 0}}>
+                {user.photo ? (
+                   <img src={user.photo} alt="Profile" style={{width: '36px', height: '36px', borderRadius: '50%', objectFit: 'cover', border: '2px solid white', boxShadow: '0 2px 4px rgba(0,0,0,0.1)'}} />
+                ) : (
+                   <div style={{width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #3b82f6, #059669)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 'bold', border: '2px solid white', boxShadow: '0 2px 4px rgba(0,0,0,0.1)'}}>
+                     {user.name.charAt(0).toUpperCase()}
+                   </div>
+                )}
+                <span>{user.name.split(' ')[0]}</span>
+              </button>
+            ) : (
+              <button onClick={() => navigate('/auth')} style={{ background: '#0f172a', color: 'white', padding: '0.6rem 1.2rem', borderRadius: '8px', fontWeight: '600', border: 'none', cursor: 'pointer', fontSize: '0.9rem', display: 'flex', alignItems: 'center' }}>
+                Sign In
+              </button>
+            )}
           </div>
         </div>
       </nav>

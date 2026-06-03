@@ -6,6 +6,7 @@ import {
   Search, Bell, ChevronDown, Zap, ArrowLeft, Mic, 
   SquareAsterisk, CheckCircle2, Type, Send, Volume2, Flame, Award, XCircle, PenTool, ArrowRight, PlusCircle
 } from 'lucide-react';
+import { englishData } from './EnglishRoadmap';
 
 const fallbackQuiz = [
   {
@@ -22,13 +23,42 @@ const EnglishPractice = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Data passed from the Roadmap click
   const incomingTopic = location.state?.topic;
-  const incomingChapterId = location.state?.chapterId;
+
+  const initialState = (() => {
+    if (location.state?.module && location.state?.topic) {
+      return { module: location.state.module, topic: location.state.topic };
+    }
+    
+    const completedC = JSON.parse(localStorage.getItem('completedChapters')) || [];
+    const completedT = JSON.parse(localStorage.getItem('completedTopics')) || [];
+    
+    let targetModule = null;
+    outerLoop:
+    for (const stage of englishData) {
+      for (const mod of stage.modules) {
+        if (!completedC.includes(mod.id)) {
+          targetModule = { ...mod, phase: stage.level };
+          break outerLoop;
+        }
+      }
+    }
+    
+    if (!targetModule) {
+      const lastStage = englishData[englishData.length - 1];
+      targetModule = { ...lastStage.modules[lastStage.modules.length - 1], phase: lastStage.level };
+    }
+    
+    const firstIncomplete = targetModule.topics.find(t => !completedT.includes(t)) || targetModule.topics[0];
+    
+    return { module: targetModule, topic: firstIncomplete };
+  })();
+
+  const [activeModule, setActiveModule] = useState(initialState.module);
+  const [activeTopic, setActiveTopic] = useState(initialState.topic);
 
   // View States
   const [activeView, setActiveView] = useState(incomingTopic ? 'mcq' : 'menu');
-  const [selectedTopic, setSelectedTopic] = useState(incomingTopic || "Active/passive voice");
   const [score, setScore] = useState(140);
   
   // Custom Live Quiz State
@@ -49,6 +79,19 @@ const EnglishPractice = () => {
   
   // WOTD State
   const [flashcardAdded, setFlashcardAdded] = useState(false);
+  const [wotdData, setWotdData] = useState({
+    word: "Ephemeral",
+    phonetic: "/əˈfem(ə)rəl/ • Adjective",
+    def: "Lasting for a very short time; transient.",
+    example: "\"The beauty of a sunset is ephemeral, fading as quickly as it appears.\""
+  });
+
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem('wordOfTheDay'));
+    if (saved && saved.word) {
+      setWotdData(saved);
+    }
+  }, []);
 
   // Chat State
   const [chatInput, setChatInput] = useState("");
@@ -61,10 +104,11 @@ const EnglishPractice = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages]);
 
-  // LOAD JSON DYNAMICALLY based on selectedTopic
+  // LOAD JSON DYNAMICALLY based on activeModule and activeTopic
   useEffect(() => {
-    if (selectedTopic) {
-      const savedJson = localStorage.getItem(`quiz_${selectedTopic}`);
+    if (activeModule && activeTopic) {
+      const topicToLoad = activeTopic;
+      const savedJson = localStorage.getItem(`quiz_${topicToLoad}`);
       
       if (savedJson) {
         try {
@@ -72,13 +116,13 @@ const EnglishPractice = () => {
           
           // Adapt the admin JSON format to our UI format
           const formatted = parsed.map(item => {
-            // Match the string "answer" to its index in the "options" array
-            const correctIdx = item.options.findIndex(opt => opt === item.answer);
+            const options = item.options || [];
+            const correctIdx = options.findIndex(opt => opt === item.answer);
             
             return {
-              topic: selectedTopic,
-              prompt: item.question, // Maps 'question' to the big prompt text
-              options: item.options,
+              topic: topicToLoad,
+              prompt: item.question || "No question provided", // Maps 'question' to the big prompt text
+              options: options.length > 0 ? options : ["No options provided"],
               correctIndex: correctIdx !== -1 ? correctIdx : 0, 
               explanation: item.explanation
             };
@@ -97,15 +141,15 @@ const EnglishPractice = () => {
       } else {
         // If Admin hasn't uploaded a file for this topic yet
         setQuizQuestions([{
-          topic: selectedTopic,
-          prompt: `Admin has not uploaded the quiz for "${selectedTopic}" yet.`,
+          topic: topicToLoad,
+          prompt: `Admin has not uploaded the quiz for topic "${topicToLoad}" yet.`,
           options: ["Return to Roadmap"],
           correctIndex: 0,
           explanation: "Data missing."
         }]);
       }
     }
-  }, [selectedTopic]); // Dependency changed to selectedTopic!
+  }, [activeModule, activeTopic]); // Dependency changed to include activeTopic
 
   // --- MCQ Logic ---
   const handleOptionClick = (idx) => {
@@ -133,10 +177,19 @@ const EnglishPractice = () => {
     } else {
       // Quiz Finished! Show completion screen and unlock Roadmap Chapter
       setQuizCompleted(true);
-      if (incomingChapterId) {
+      
+      const completedTopics = JSON.parse(localStorage.getItem('completedTopics')) || [];
+      if (!completedTopics.includes(activeTopic)) {
+        completedTopics.push(activeTopic);
+        localStorage.setItem('completedTopics', JSON.stringify(completedTopics));
+      }
+
+      const allTopicsCompleted = activeModule.topics.every(t => completedTopics.includes(t) || t === activeTopic);
+      
+      if (allTopicsCompleted) {
         const completed = JSON.parse(localStorage.getItem('completedChapters')) || [];
-        if (!completed.includes(incomingChapterId)) {
-          completed.push(incomingChapterId);
+        if (!completed.includes(activeModule.id)) {
+          completed.push(activeModule.id);
           localStorage.setItem('completedChapters', JSON.stringify(completed));
         }
       }
@@ -216,7 +269,7 @@ const EnglishPractice = () => {
       
       {/* Sidebar */}
       <aside className="dash-sidebar">
-        <div className="dash-logo">Go<span className="text-green">Gnius</span></div>
+        <Link to="/" className="dash-logo" style={{textDecoration: "none"}}>Go<span className="text-green">Gnius</span></Link>
         <nav className="dash-nav">
           <Link to="/dashboard" className="dash-nav-item"><Home size={18} /> Dashboard</Link>
           <Link to="/learning" className="dash-nav-item active"><BookOpen size={18} /> My Learning</Link>
@@ -399,29 +452,13 @@ const EnglishPractice = () => {
             {activeView === 'mcq' && !quizCompleted && (
               <div className="prac-card border-left-green fade-in">
                 <div className="prac-card-header">
-                  <h3 className="prac-card-title"><SquareAsterisk size={20} className="text-green"/> Live Database Quiz</h3>
-                  <select 
-                    className="mcq-topic-select"
-                    value={selectedTopic} 
-                    onChange={(e) => setSelectedTopic(e.target.value)}
-                  >
-                    <option>Parts of Speech</option>
-                    <option>Adjectives</option>
-                    <option>Adverbs</option>
-                    <option>Conjunction</option>
-                    <option>Interjection</option>
-                    <option>Nouns</option>
-                    <option>Prepositions</option>
-                    <option>Pronouns</option>
-                    <option>Verbs</option>
-                    {/* Inject custom topic from Roadmap if it's not in the default list
-                    {incomingTopic && !["Parts of Speech", "Subject-verb agreement", "Active/passive voice", "Direct/indirect speech", "Phrases vs clauses", "Tenses", "Types of sentences"].includes(incomingTopic) && (
-                      <option>{incomingTopic}</option>
-                    )} */}
-                  </select>
+                  <h3 className="prac-card-title"><SquareAsterisk size={20} className="text-green"/> {activeModule.phase} Phase</h3>
+                  <span className="tag-lang bg-green-light text-green">Chapter {activeModule.id}: {activeModule.chapter} - {activeTopic}</span>
                 </div>
                 <div className="prac-card-body">
-                  <p className="question-text">Question {qIndex + 1} of {quizQuestions.length} • Topic: {selectedTopic}</p>
+                  <p className="question-text">
+                    Question {qIndex + 1} of {quizQuestions.length} • Topics: {activeModule.topics.length > 3 ? activeModule.topics.slice(0, 3).join(', ') + ' and more...' : activeModule.topics.join(', ')}
+                  </p>
                   <h4 className="sentence-prompt">{quizQuestions[qIndex].prompt}</h4>
                   
                   <div className="options-grid">
@@ -474,9 +511,9 @@ const EnglishPractice = () => {
             {quizCompleted && (
               <div className="prac-card border-left-green fade-in" style={{ alignItems: 'center', textAlign: 'center', padding: '4rem 1.5rem' }}>
                 <CheckCircle2 size={64} color="#10b981" style={{ marginBottom: '1.5rem' }}/>
-                <h2 style={{ fontSize: '2.2rem', color: '#0f172a', marginBottom: '0.8rem', fontWeight: '800' }}>Module Completed!</h2>
+                <h2 style={{ fontSize: '2.2rem', color: '#0f172a', marginBottom: '0.8rem', fontWeight: '800' }}>Topic Completed!</h2>
                 <p style={{ color: '#64748b', fontSize: '1.05rem', marginBottom: '2.5rem', maxWidth: '400px', lineHeight: '1.5' }}>
-                  You scored <strong>+{quizQuestions.length * 10} XP</strong> and successfully finished the <strong>"{selectedTopic}"</strong> quiz. The next chapter has been unlocked in your roadmap.
+                  You scored <strong>+{quizQuestions.length * 10} XP</strong> and successfully finished the <strong>"{activeTopic}"</strong> quiz. Keep going to unlock the next chapter!
                 </p>
                 <div style={{ display: 'flex', gap: '1rem' }}>
                   <button className="btn-icon-outline" onClick={resetMCQ}>Retry Quiz</button>
@@ -499,20 +536,20 @@ const EnglishPractice = () => {
                     
                     <div className="wotd-top">
                       <div className="wotd-titles">
-                        <h2 className="wotd-word">Ephemeral</h2>
-                        <span className="wotd-phonetic">/əˈfem(ə)rəl/ • Adjective</span>
+                        <h2 className="wotd-word">{wotdData.word}</h2>
+                        <span className="wotd-phonetic">{wotdData.phonetic}</span>
                       </div>
-                      <button className="btn-icon-outline circle-btn" onClick={() => handleListen('Ephemeral')} title="Listen to Pronunciation">
+                      <button className="btn-icon-outline circle-btn" onClick={() => handleListen(wotdData.word)} title="Listen to Pronunciation">
                         <Volume2 size={22} className="text-purple"/>
                       </button>
                     </div>
                     
                     <div className="wotd-dictionary-box">
                       <h4 className="dict-label">Definition</h4>
-                      <p className="dict-def">Lasting for a very short time; transient.</p>
+                      <p className="dict-def">{wotdData.def}</p>
                       
                       <h4 className="dict-label mt-3">Example</h4>
-                      <p className="dict-example">"The beauty of a sunset is ephemeral, fading as quickly as it appears."</p>
+                      <p className="dict-example">{wotdData.example}</p>
                     </div>
 
                     <div className="wotd-actions">

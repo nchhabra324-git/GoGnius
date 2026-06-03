@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './Dashboard.css';
 import {
@@ -9,14 +9,35 @@ import {
 } from 'lucide-react';
 
 const Dashboard = () => {
+  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('currentUser')));
+
+  useEffect(() => {
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (currentUser) {
+      setUser(currentUser);
+    }
+  }, []);
+
+  if (!user) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#f8fafc', fontFamily: 'Inter, sans-serif' }}>
+        <h2 style={{ fontSize: '2rem', color: '#0f172a', marginBottom: '1rem' }}>Access Denied</h2>
+        <p style={{ color: '#64748b', marginBottom: '2rem' }}>Please sign in before accessing the Dashboard.</p>
+        <Link to="/auth" style={{ background: '#0f172a', color: 'white', padding: '0.8rem 1.5rem', borderRadius: '8px', textDecoration: 'none', fontWeight: '600' }}>
+          Go to Sign In
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="layout-base">
 
       {/* Sidebar */}
       <aside className="sidebar-base">
-        <div className="logo-base">
+        <Link to="/" className="logo-base" style={{textDecoration: "none"}}>
           Go<span className="text-green">Gnius</span>
-        </div>
+        </Link>
 
         <nav className="nav-base">
           <Link to="/dashboard" className="nav-item-base active"><Home size={18} /> Dashboard</Link>
@@ -45,13 +66,24 @@ const Dashboard = () => {
             <input type="text" placeholder="Search for courses, skills or topics..." />
           </div>
 
-          <div className="profile-nav-base">
+          <div className="profile-nav-base" style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
             <Bell size={18} className="text-gray cursor-pointer hover-effect" />
-            <div className="profile-btn-base">
-              <div className="avatar-img-base"></div>
-              <span>Swayam</span>
-              <ChevronDown size={14} className="text-gray" />
-            </div>
+            {user ? (
+              <Link to="/profile" className="profile-btn-base" style={{textDecoration: 'none'}}>
+                {user.photo ? (
+                   <img src={user.photo} alt="Profile" className="avatar-img-base" style={{objectFit: 'cover'}} />
+                ) : (
+                   <div className="avatar-img-base" style={{background: 'linear-gradient(135deg, #3b82f6, #059669)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 'bold'}}>
+                     {user.name.charAt(0).toUpperCase()}
+                   </div>
+                )}
+                <span>{user.name.split(' ')[0]}</span>
+              </Link>
+            ) : (
+              <Link to="/auth" style={{ background: '#0f172a', color: 'white', padding: '0.5rem 1.2rem', borderRadius: '8px', fontWeight: '600', textDecoration: 'none', fontSize: '0.85rem', display: 'flex', alignItems: 'center' }}>
+                Sign In
+              </Link>
+            )}
           </div>
         </header>
 
@@ -62,7 +94,7 @@ const Dashboard = () => {
           <div className="dash-left-pane">
 
             <div className="welcome-text">
-              <h2>👋 Welcome back, Swayam!</h2>
+              <h2>👋 Welcome back, {user ? user.name.split(' ')[0] : 'Guest'}!</h2>
               <p>Ready to continue your development journey?</p>
             </div>
 

@@ -6,7 +6,7 @@ import {
   Search, Bell, ChevronDown, Zap, ArrowLeft, CheckCircle2, PlayCircle, Lock
 } from 'lucide-react';
 
-const englishData = [
+export const englishData = [
   {
     level: "Beginner",
     color: "#10b981", // Green
@@ -64,23 +64,28 @@ const Circle = ({ size, color }) => (
 const EnglishRoadmap = () => {
   const navigate = useNavigate();
   const [selectedModule, setSelectedModule] = useState(null);
+  const [selectedTopic, setSelectedTopic] = useState(null);
   
   // Track completed chapters from local storage
   const [completedChapters, setCompletedChapters] = useState([]);
+  const [completedTopics, setCompletedTopics] = useState([]);
 
   useEffect(() => {
     // Load progress from browser storage on mount
     const savedProgress = JSON.parse(localStorage.getItem('completedChapters')) || [];
+    const savedTopics = JSON.parse(localStorage.getItem('completedTopics')) || [];
     setCompletedChapters(savedProgress);
+    setCompletedTopics(savedTopics);
   }, []);
 
   const handlePracticeClick = () => {
-    if (selectedModule) {
-      // Pass both topic name and chapter ID to practice page for unlock tracking
+    if (selectedModule && selectedTopic) {
+      // Pass complete module details including phase for the practice page
       navigate('/practice/english', { 
         state: { 
-          topic: selectedModule.chapter,
-          chapterId: selectedModule.id 
+          topic: selectedTopic,
+          chapterId: selectedModule.id,
+          module: selectedModule
         } 
       });
     }
@@ -98,7 +103,7 @@ const EnglishRoadmap = () => {
       
       {/* --- Sidebar --- */}
       <aside className="sidebar-base">
-        <div className="logo-base">Go<span className="text-green">Gnius</span></div>
+        <Link to="/" className="logo-base" style={{textDecoration: "none"}}>Go<span className="text-green">Gnius</span></Link>
         <nav className="nav-base">
           <Link to="/dashboard" className="nav-item-base"><Home size={18} /> Dashboard</Link>
           <Link to="/learning" className="nav-item-base active"><BookOpen size={18} /> My Learning</Link>
@@ -149,11 +154,11 @@ const EnglishRoadmap = () => {
               <button 
                 className="rm-start-btn" 
                 onClick={handlePracticeClick}
-                disabled={!selectedModule}
-                style={{ opacity: !selectedModule ? 0.5 : 1, cursor: !selectedModule ? 'not-allowed' : 'pointer', transition: 'all 0.2s' }}
+                disabled={!selectedModule || !selectedTopic}
+                style={{ opacity: (!selectedModule || !selectedTopic) ? 0.5 : 1, cursor: (!selectedModule || !selectedTopic) ? 'not-allowed' : 'pointer', transition: 'all 0.2s' }}
               >
                 <PlayCircle size={18} /> 
-                {selectedModule ? `Practice: ${selectedModule.chapter}` : "Select a Module"}
+                {selectedTopic ? `Practice: ${selectedTopic}` : "Select a Topic"}
               </button>
             </div>
           </div>
@@ -180,7 +185,9 @@ const EnglishRoadmap = () => {
                         onClick={() => {
                           // Only allow selecting if the module is unlocked
                           if (unlocked) {
-                            setSelectedModule(isSelected ? null : mod);
+                            const willSelect = !isSelected;
+                            setSelectedModule(willSelect ? { ...mod, phase: stage.level } : null);
+                            setSelectedTopic(willSelect ? mod.topics[0] : null);
                           }
                         }}
                         className={`rm-module-card ${unlocked ? 'hover-lift' : ''} ${isSelected ? 'selected-card' : ''}`}
@@ -214,9 +221,31 @@ const EnglishRoadmap = () => {
                         </h4>
                         
                         <div className="mod-topics">
-                          {mod.topics.map((topic, tIndex) => (
-                            <span key={tIndex} className="mod-topic-tag">{topic}</span>
-                          ))}
+                          {mod.topics.map((topic, tIndex) => {
+                            const isTopicSelected = selectedTopic === topic && isSelected;
+                            const isTopicCompleted = completedTopics.includes(topic);
+                            return (
+                              <span 
+                                key={tIndex} 
+                                className={`mod-topic-tag`}
+                                style={{
+                                  cursor: unlocked ? 'pointer' : 'default',
+                                  backgroundColor: isTopicSelected ? '#3b82f6' : (isTopicCompleted ? '#dcfce7' : ''),
+                                  color: isTopicSelected ? 'white' : (isTopicCompleted ? '#166534' : ''),
+                                  border: isTopicCompleted && !isTopicSelected ? '1px solid #bbf7d0' : '',
+                                }}
+                                onClick={(e) => {
+                                  if (unlocked) {
+                                    e.stopPropagation();
+                                    setSelectedModule({ ...mod, phase: stage.level });
+                                    setSelectedTopic(topic);
+                                  }
+                                }}
+                              >
+                                {topic} {isTopicCompleted && !isTopicSelected && '✓'}
+                              </span>
+                            );
+                          })}
                         </div>
                       </div>
                     )

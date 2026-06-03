@@ -6,53 +6,7 @@ import {
   CheckCircle2, Shield, Settings, FileJson
 } from 'lucide-react';
 
-// Roadmap Data for Cascading Dropdowns (Matches EnglishRoadmap.jsx exactly)
-const englishData = [
-  {
-    level: "Beginner",
-    modules: [
-      { id: 1, chapter: "Grammar Foundation", topics: ["Parts of Speech", "Nouns", "Pronouns", "Verbs", "Adjectives", "Adverbs", "Prepositions", "Conjunctions"] },
-      { id: 2, chapter: "Sentence Structure", topics: ["Subject-verb agreement", "Phrases vs clauses", "Types of sentences", "Active/passive voice", "Direct/indirect speech"] },
-      { id: 3, chapter: "Tenses", topics: ["Present", "Past", "Future", "Tense consistency", "Error correction"] },
-      { id: 4, chapter: "Articles & Determiners", topics: ["A, an, the usage", "Quantifiers", "Demonstratives", "Possessives"] },
-      { id: 5, chapter: "Subject-Verb Agreement", topics: ["Match Subject to Verb"] },
-      { id: 6, chapter: "Spelling Rules", topics: ["Common patterns", "Tricky words", "Error detection"] },
-      { id: 7, chapter: "Vocabulary Building", topics: ["Root words", "Prefixes", "Suffixes", "Contextual learning"] },
-      { id: 8, chapter: "Synonyms & Antonyms", topics: ["High-frequency exam words", "Contextual meaning", "Elimination techniques"] }
-    ]
-  },
-  {
-    level: "Intermediate",
-    modules: [
-      { id: 9, chapter: "Prepositions", topics: ["Time/place", "Prepositional phrases", "Commonly confused", "Error spotting"] },
-      { id: 10, chapter: "Conjunctions", topics: ["Coordinating vs subordinating", "Sentence connectors", "Transition words"] },
-      { id: 11, chapter: "Active & Passive Voice", topics: ["Sentence Conversion"] },
-      { id: 12, chapter: "Direct & Indirect Speech", topics: ["Narration"] },
-      { id: 13, chapter: "One-Word Substitutions", topics: ["Precision Writing", "Academic and exam-focused substitutions"] },
-      { id: 14, chapter: "Phrasal Verbs", topics: ["Common phrasal verbs", "Separable vs inseparable usage"] },
-      { id: 15, chapter: "Confusing Words", topics: ["Homophones", "Commonly misused words", "Word pairs"] },
-      { id: 16, chapter: "Error Spotting", topics: ["Grammar Application", "Multi-error detection", "Exam patterns"] },
-      { id: 17, chapter: "Sentence Correction", topics: ["Accuracy & Logic", "Grammar-based errors", "Stylistic corrections"] },
-      { id: 18, chapter: "Fill in the Blanks", topics: ["Contextual Grammar", "Vocabulary-based", "Double blanks"] },
-      { id: 19, chapter: "Cloze Test", topics: ["Reading + Grammar", "Context-based filling", "Grammar clues", "Vocabulary blanks"] }
-    ]
-  },
-  {
-    level: "Advanced",
-    modules: [
-      { id: 20, chapter: "Modifiers & Parallelism", topics: ["Misplaced modifiers", "Dangling modifiers", "Parallel sentence construction", "List consistency"] },
-      { id: 21, chapter: "Conditionals", topics: ["Hypotheses (If/Then)"] },
-      { id: 22, chapter: "Para Jumbles", topics: ["Logical Sequencing", "Logical flow", "Connectors"] },
-      { id: 23, chapter: "Idioms & Phrases", topics: ["Figurative Language", "Meaning", "Usage", "Contextual application"] },
-      { id: 24, chapter: "Reading Comprehension", topics: ["Inference & Analysis", "Skimming", "Scanning", "Tone identification", "Main idea detection"] },
-      { id: 25, chapter: "Word Usage in Context", topics: ["Nuance & Diction", "Collocations", "Natural phrasing", "Contextual correctness"] },
-      { id: 26, chapter: "Verbal Ability", topics: ["Critical Reasoning", "Assumption/conclusion", "Strengthening arguments"] },
-      { id: 27, chapter: "Business English", topics: ["Formal Correspondence", "Professional vocabulary", "Workplace communication"] },
-      { id: 28, chapter: "Writing Skills", topics: ["Descriptive/Essays", "Formal writing", "Email writing", "Report writing basics"] },
-      { id: 29, chapter: "Speaking/Listening", topics: ["Pronunciation basics", "Fluency techniques", "Confidence building", "Active listening", "Note-taking"] }
-    ]
-  }
-];
+import { englishData } from './EnglishRoadmap';
 
 const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState('English');
@@ -64,6 +18,35 @@ const AdminPanel = () => {
   
   // File Upload State
   const [uploadStatus, setUploadStatus] = useState(null);
+  
+  // WOTD State
+  const [wotdWord, setWotdWord] = useState('');
+  const [wotdPhonetic, setWotdPhonetic] = useState('');
+  const [wotdDef, setWotdDef] = useState('');
+  const [wotdExample, setWotdExample] = useState('');
+  const [wotdStatus, setWotdStatus] = useState('');
+
+  React.useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem('wordOfTheDay'));
+    if (saved) {
+      setWotdWord(saved.word || '');
+      setWotdPhonetic(saved.phonetic || '');
+      setWotdDef(saved.def || '');
+      setWotdExample(saved.example || '');
+    }
+  }, []);
+
+  const handleWotdSave = () => {
+    const wotdData = {
+      word: wotdWord,
+      phonetic: wotdPhonetic,
+      def: wotdDef,
+      example: wotdExample
+    };
+    localStorage.setItem('wordOfTheDay', JSON.stringify(wotdData));
+    setWotdStatus('Saved successfully!');
+    setTimeout(() => setWotdStatus(''), 3000);
+  };
 
   // Derived data based on selections
   const availableChapters = englishData.find(d => d.level === selectedLevel)?.modules || [];
@@ -81,7 +64,7 @@ const AdminPanel = () => {
       try {
         const jsonData = JSON.parse(event.target.result);
         
-        if (!Array.isArray(jsonData) || !jsonData[0].question) {
+        if (!Array.isArray(jsonData) || jsonData.length === 0 || !jsonData[0].question) {
           throw new Error("Invalid format. Expected an array of question objects.");
         }
 
@@ -90,7 +73,7 @@ const AdminPanel = () => {
         
         setUploadStatus({ 
           type: 'success', 
-          msg: `Successfully uploaded ${jsonData.length} questions to "${selectedTopic}"!` 
+          msg: `Successfully uploaded ${jsonData.length} questions to Topic "${selectedTopic}"!` 
         });
         
         e.target.value = null;
@@ -110,7 +93,7 @@ const AdminPanel = () => {
       
       {/* Admin Sidebar */}
       <aside className="dash-sidebar admin-sidebar">
-        <div className="dash-logo">Go<span className="text-green">Gnius</span> <span className="admin-badge">ADMIN</span></div>
+        <Link to="/" className="dash-logo" style={{textDecoration: "none"}}>Go<span className="text-green">Gnius</span> <span className="admin-badge">ADMIN</span></Link>
         <nav className="dash-nav">
           <button className={`dash-nav-item ${activeTab === 'English' ? 'active' : ''}`} onClick={() => setActiveTab('English')}><BookOpen size={18} /> English Content Hub</button>
         </nav>
@@ -147,10 +130,10 @@ const AdminPanel = () => {
           </div>
 
           {activeTab === 'English' && (
-            <div className="admin-tab-content row-split">
+            <div className="admin-tab-content">
               
               {/* Add Quizzes Section */}
-              <div className="dash-card flex-2">
+              <div className="dash-card">
                 <div className="card-header-flex">
                   <h3>Upload Real-Time Quiz Data</h3>
                 </div>
@@ -187,17 +170,16 @@ const AdminPanel = () => {
                         {availableChapters.map(c => <option key={c.id} value={c.chapter}>{c.chapter}</option>)}
                       </select>
                     </div>
-                  </div>
-
-                  <div className="form-group">
-                    <label>3. Select Exact Topic</label>
-                    <select 
-                      className="glass-input-admin"
-                      value={selectedTopic}
-                      onChange={(e) => setSelectedTopic(e.target.value)}
-                    >
-                      {availableTopics.map(t => <option key={t} value={t}>{t}</option>)}
-                    </select>
+                    <div className="col">
+                      <label>3. Select Topic</label>
+                      <select 
+                        className="glass-input-admin"
+                        value={selectedTopic}
+                        onChange={(e) => setSelectedTopic(e.target.value)}
+                      >
+                        {availableTopics.map(t => <option key={t} value={t}>{t}</option>)}
+                      </select>
+                    </div>
                   </div>
 
                   <div className="form-group mt-2">
@@ -223,6 +205,46 @@ const AdminPanel = () => {
                   )}
                 </form>
               </div>
+              
+              {/* Add WOTD Section */}
+              <div className="dash-card">
+                <div className="card-header-flex">
+                  <h3>Update Word of the Day</h3>
+                </div>
+                <form className="admin-form">
+                  <div className="form-group row-group">
+                    <div className="col">
+                      <label>Word</label>
+                      <input type="text" className="glass-input-admin w-100" value={wotdWord} onChange={(e) => setWotdWord(e.target.value)} />
+                    </div>
+                    <div className="col">
+                      <label>Phonetic Spelling</label>
+                      <input type="text" className="glass-input-admin w-100" value={wotdPhonetic} onChange={(e) => setWotdPhonetic(e.target.value)} />
+                    </div>
+                  </div>
+                  
+                  <div className="form-group row-group mt-2">
+                    <div className="col">
+                      <label>Definition</label>
+                      <textarea className="glass-input-admin w-100" rows="3" value={wotdDef} onChange={(e) => setWotdDef(e.target.value)} />
+                    </div>
+                    <div className="col">
+                      <label>Example Sentence</label>
+                      <textarea className="glass-input-admin w-100" rows="3" value={wotdExample} onChange={(e) => setWotdExample(e.target.value)} />
+                    </div>
+                  </div>
+                  
+                  <button type="button" className="btn-solid-admin mt-2 w-100" onClick={handleWotdSave}>
+                    <CheckCircle2 size={16} /> Save Word of the Day
+                  </button>
+                  {wotdStatus && (
+                    <div className="feedback-banner bg-green-light text-green mt-2">
+                      {wotdStatus}
+                    </div>
+                  )}
+                </form>
+              </div>
+              
             </div>
           )}
         </div>
