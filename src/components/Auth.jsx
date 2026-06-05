@@ -22,7 +22,7 @@ const Auth = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const endpoint = isLogin ? 'http://localhost:5000/api/auth/login' : 'http://localhost:5000/api/auth/register';
+      const endpoint = isLogin ? 'https://gognius.onrender.com/api/auth/login' : 'https://gognius.onrender.com/api/auth/register';
       const body = isLogin 
         ? { email: formData.email, password: formData.password }
         : { name: formData.name, email: formData.email, phone: formData.phone, password: formData.password, role: 'student' };

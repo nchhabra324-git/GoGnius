@@ -15,7 +15,7 @@ const Profile = () => {
           navigate('/auth');
           return;
         }
-        const res = await fetch('http://localhost:5000/api/profile', {
+        const res = await fetch('https://gognius.onrender.com/api/profile', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -39,7 +39,7 @@ const Profile = () => {
         const base64Photo = e.target.result;
         try {
           const token = localStorage.getItem('token');
-          await fetch('http://localhost:5000/api/profile', {
+          await fetch('https://gognius.onrender.com/api/profile', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ photo: base64Photo })

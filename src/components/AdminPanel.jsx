@@ -30,7 +30,7 @@ const AdminPanel = () => {
     const fetchWotd = async () => {
       try {
         const token = localStorage.getItem('token');
-        const res = await fetch('http://localhost:5000/api/wotd', {
+        const res = await fetch('https://gognius.onrender.com/api/wotd', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -56,7 +56,7 @@ const AdminPanel = () => {
         example: wotdExample
       };
       const token = localStorage.getItem('token');
-      const res = await fetch('http://localhost:5000/api/wotd/upload', {
+      const res = await fetch('https://gognius.onrender.com/api/wotd/upload', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -98,7 +98,7 @@ const AdminPanel = () => {
         const token = localStorage.getItem('token');
         const chapterObj = availableChapters.find(c => c.chapter === selectedChapter);
         
-        const response = await fetch('http://localhost:5000/api/quiz/upload', {
+        const response = await fetch('https://gognius.onrender.com/api/quiz/upload', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

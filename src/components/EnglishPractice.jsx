@@ -27,7 +27,7 @@ const EnglishPractice = () => {
       try {
         const token = localStorage.getItem('token');
         if (!token) return;
-        const res = await fetch('http://localhost:5000/api/profile', {
+        const res = await fetch('https://gognius.onrender.com/api/profile', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -65,7 +65,7 @@ const EnglishPractice = () => {
       try {
         const token = localStorage.getItem('token');
         if (!token) return;
-        const res = await fetch('http://localhost:5000/api/progress/English', {
+        const res = await fetch('https://gognius.onrender.com/api/progress/English', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -133,7 +133,7 @@ const EnglishPractice = () => {
     const fetchWotd = async () => {
       try {
         const token = localStorage.getItem('token');
-        const res = await fetch('http://localhost:5000/api/wotd', {
+        const res = await fetch('https://gognius.onrender.com/api/wotd', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
@@ -166,7 +166,7 @@ const EnglishPractice = () => {
         const topicToLoad = activeTopic;
         try {
           const token = localStorage.getItem('token');
-          const res = await fetch(`http://localhost:5000/api/quiz/English/${topicToLoad}`, {
+          const res = await fetch(`https://gognius.onrender.com/api/quiz/English/${topicToLoad}`, {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           
@@ -241,7 +241,7 @@ const EnglishPractice = () => {
       try {
         const token = localStorage.getItem('token');
         if (token) {
-          await fetch('http://localhost:5000/api/progress/topic', {
+          await fetch('https://gognius.onrender.com/api/progress/topic', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
             body: JSON.stringify({ subject: 'English', topic: activeTopic, incorrectQuestions: [] })
@@ -251,7 +251,7 @@ const EnglishPractice = () => {
           // Calculate score based on actual MCQ correct vs wrong. We can assume max score for simplicity if score > maxScore 
           const currentPercent = (score / (maxScore || 10)) * 100;
           
-          await fetch('http://localhost:5000/api/progress/chapter', {
+          await fetch('https://gognius.onrender.com/api/progress/chapter', {
              method: 'POST',
              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
              body: JSON.stringify({ subject: 'English', chapterId: activeModule.id, score: currentPercent })
