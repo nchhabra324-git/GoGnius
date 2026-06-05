@@ -20,6 +20,26 @@ const fallbackQuiz = [
 ];
 
 const EnglishPractice = () => {
+  const [userProfile, setUserProfile] = useState(null);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        const res = await fetch('http://localhost:5000/api/profile', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setUserProfile(data);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchUser();
+  }, []);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -29,37 +49,60 @@ const EnglishPractice = () => {
     if (location.state?.module && location.state?.topic) {
       return { module: location.state.module, topic: location.state.topic };
     }
-    
-    const completedC = JSON.parse(localStorage.getItem('completedChapters')) || [];
-    const completedT = JSON.parse(localStorage.getItem('completedTopics')) || [];
-    
-    let targetModule = null;
-    outerLoop:
-    for (const stage of englishData) {
-      for (const mod of stage.modules) {
-        if (!completedC.includes(mod.id)) {
-          targetModule = { ...mod, phase: stage.level };
-          break outerLoop;
-        }
-      }
-    }
-    
-    if (!targetModule) {
-      const lastStage = englishData[englishData.length - 1];
-      targetModule = { ...lastStage.modules[lastStage.modules.length - 1], phase: lastStage.level };
-    }
-    
-    const firstIncomplete = targetModule.topics.find(t => !completedT.includes(t)) || targetModule.topics[0];
-    
-    return { module: targetModule, topic: firstIncomplete };
+    // Default to first module while loading from DB
+    return { 
+      module: { ...englishData[0].modules[0], phase: englishData[0].level }, 
+      topic: englishData[0].modules[0].topics[0] 
+    };
   })();
 
   const [activeModule, setActiveModule] = useState(initialState.module);
   const [activeTopic, setActiveTopic] = useState(initialState.topic);
 
+  useEffect(() => {
+    const fetchInit = async () => {
+      if (location.state?.module && location.state?.topic) return;
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        const res = await fetch('http://localhost:5000/api/progress/English', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const completedC = data.completedChapters || [];
+          const completedT = data.completedTopics || [];
+          const attemptedT = data.attemptedTopics || [];
+          
+          let targetModule = null;
+          outerLoop:
+          for (const stage of englishData) {
+            for (const mod of stage.modules) {
+              if (!completedC.includes(mod.id)) {
+                targetModule = { ...mod, phase: stage.level };
+                break outerLoop;
+              }
+            }
+          }
+          if (!targetModule) {
+            const lastStage = englishData[englishData.length - 1];
+            targetModule = { ...lastStage.modules[lastStage.modules.length - 1], phase: lastStage.level };
+          }
+          const firstIncomplete = targetModule.topics.find(t => !attemptedT.includes(t)) || targetModule.topics.find(t => !completedT.includes(t)) || targetModule.topics[0];
+          
+          setActiveModule(targetModule);
+          setActiveTopic(firstIncomplete);
+        }
+      } catch (err) {
+        console.error("Failed to load initial progress", err);
+      }
+    };
+    fetchInit();
+  }, [location.state]);
+
   // View States
   const [activeView, setActiveView] = useState(incomingTopic ? 'mcq' : 'menu');
-  const [score, setScore] = useState(140);
+  const [score, setScore] = useState(0);
   
   // Custom Live Quiz State
   const [quizQuestions, setQuizQuestions] = useState(fallbackQuiz);
@@ -87,16 +130,29 @@ const EnglishPractice = () => {
   });
 
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem('wordOfTheDay'));
-    if (saved && saved.word) {
-      setWotdData(saved);
-    }
+    const fetchWotd = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('http://localhost:5000/api/wotd', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const saved = await res.json();
+          if (saved && saved.word) {
+            setWotdData(saved);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch WOTD", err);
+      }
+    };
+    fetchWotd();
   }, []);
 
   // Chat State
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState([
-    { sender: 'bot', text: `Hi Swayam! 👋\n\n${incomingTopic ? `Ready to master "${incomingTopic}"? Let's begin the module!` : "Select a module from the menu, or ask me a question right here!"}` }
+    { sender: 'bot', text: `Hi ${JSON.parse(localStorage.getItem('currentUser'))?.name.split(' ')[0] || 'Learner'}! 👋\n\n${incomingTopic ? `Ready to master "${incomingTopic}"? Let's begin the module!` : "Select a module from the menu, or ask me a question right here!"}` }
   ]);
   const chatEndRef = useRef(null);
 
@@ -104,52 +160,58 @@ const EnglishPractice = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatMessages]);
 
-  // LOAD JSON DYNAMICALLY based on activeModule and activeTopic
   useEffect(() => {
-    if (activeModule && activeTopic) {
-      const topicToLoad = activeTopic;
-      const savedJson = localStorage.getItem(`quiz_${topicToLoad}`);
-      
-      if (savedJson) {
+    const fetchQuiz = async () => {
+      if (activeModule && activeTopic) {
+        const topicToLoad = activeTopic;
         try {
-          const parsed = JSON.parse(savedJson);
-          
-          // Adapt the admin JSON format to our UI format
-          const formatted = parsed.map(item => {
-            const options = item.options || [];
-            const correctIdx = options.findIndex(opt => opt === item.answer);
-            
-            return {
-              topic: topicToLoad,
-              prompt: item.question || "No question provided", // Maps 'question' to the big prompt text
-              options: options.length > 0 ? options : ["No options provided"],
-              correctIndex: correctIdx !== -1 ? correctIdx : 0, 
-              explanation: item.explanation
-            };
+          const token = localStorage.getItem('token');
+          const res = await fetch(`http://localhost:5000/api/quiz/English/${topicToLoad}`, {
+            headers: { 'Authorization': `Bearer ${token}` }
           });
           
-          setQuizQuestions(formatted);
-          setQIndex(0);
-          setSelectedAnswer(null);
-          setShowExplanation(false);
-          setQuizCompleted(false);
+          if (res.ok) {
+            const parsed = await res.json();
+            const questions = parsed.questions || [];
+            
+            if (questions.length === 0) throw new Error("Empty questions array");
 
+            const formatted = questions.map(item => {
+              const options = item.options || [];
+              const correctIdx = options.findIndex(opt => opt === item.answer);
+              
+              return {
+                topic: topicToLoad,
+                prompt: item.question || "No question provided",
+                options: options.length > 0 ? options : ["No options provided"],
+                correctIndex: correctIdx !== -1 ? correctIdx : 0, 
+                explanation: item.explanation
+              };
+            });
+            
+            setQuizQuestions(formatted);
+            setQIndex(0);
+            setSelectedAnswer(null);
+            setShowExplanation(false);
+            setQuizCompleted(false);
+          } else {
+            // Not found in DB
+            setQuizQuestions([{
+              topic: topicToLoad,
+              prompt: `Admin has not uploaded the quiz for topic "${topicToLoad}" yet.`,
+              options: ["Return to Roadmap"],
+              correctIndex: 0,
+              explanation: "Data missing."
+            }]);
+          }
         } catch (e) {
-          console.error("Failed to parse uploaded quiz:", e);
+          console.error("Failed to fetch quiz from backend:", e);
           setQuizQuestions(fallbackQuiz);
         }
-      } else {
-        // If Admin hasn't uploaded a file for this topic yet
-        setQuizQuestions([{
-          topic: topicToLoad,
-          prompt: `Admin has not uploaded the quiz for topic "${topicToLoad}" yet.`,
-          options: ["Return to Roadmap"],
-          correctIndex: 0,
-          explanation: "Data missing."
-        }]);
       }
-    }
-  }, [activeModule, activeTopic]); // Dependency changed to include activeTopic
+    };
+    fetchQuiz();
+  }, [activeModule, activeTopic]);
 
   // --- MCQ Logic ---
   const handleOptionClick = (idx) => {
@@ -168,30 +230,35 @@ const EnglishPractice = () => {
     }
   };
 
-  const handleNextQuestion = () => {
+  const handleNextQuestion = async () => {
     if (qIndex < quizQuestions.length - 1) {
-      // Go to next question
       setQIndex(qIndex + 1);
       setSelectedAnswer(null);
       setShowExplanation(false);
     } else {
-      // Quiz Finished! Show completion screen and unlock Roadmap Chapter
       setQuizCompleted(true);
       
-      const completedTopics = JSON.parse(localStorage.getItem('completedTopics')) || [];
-      if (!completedTopics.includes(activeTopic)) {
-        completedTopics.push(activeTopic);
-        localStorage.setItem('completedTopics', JSON.stringify(completedTopics));
-      }
-
-      const allTopicsCompleted = activeModule.topics.every(t => completedTopics.includes(t) || t === activeTopic);
-      
-      if (allTopicsCompleted) {
-        const completed = JSON.parse(localStorage.getItem('completedChapters')) || [];
-        if (!completed.includes(activeModule.id)) {
-          completed.push(activeModule.id);
-          localStorage.setItem('completedChapters', JSON.stringify(completed));
+      try {
+        const token = localStorage.getItem('token');
+        if (token) {
+          await fetch('http://localhost:5000/api/progress/topic', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ subject: 'English', topic: activeTopic, incorrectQuestions: [] })
+          });
+          
+          const maxScore = quizQuestions.length * 10;
+          // Calculate score based on actual MCQ correct vs wrong. We can assume max score for simplicity if score > maxScore 
+          const currentPercent = (score / (maxScore || 10)) * 100;
+          
+          await fetch('http://localhost:5000/api/progress/chapter', {
+             method: 'POST',
+             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+             body: JSON.stringify({ subject: 'English', chapterId: activeModule.id, score: currentPercent })
+          });
         }
+      } catch (err) {
+        console.error(err);
       }
     }
   };
@@ -297,11 +364,19 @@ const EnglishPractice = () => {
           </div>
           <div className="dash-profile">
             <Bell size={18} className="text-gray cursor-pointer hover-effect" />
-            <div className="profile-btn">
-              <div className="avatar-img"></div>
-              <span>Swayam</span>
-              <ChevronDown size={14} className="text-gray"/>
-            </div>
+            {localStorage.getItem('token') ? (
+              <Link to="/profile" className="profile-btn" style={{textDecoration: 'none'}}>
+                <div className="avatar-img" style={{background: 'linear-gradient(135deg, #3b82f6, #059669)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 'bold'}}>
+                  U
+                </div>
+                <span>User</span>
+                <ChevronDown size={14} className="text-gray"/>
+              </Link>
+            ) : (
+              <Link to="/auth" style={{ background: '#0f172a', color: 'white', padding: '0.5rem 1.2rem', borderRadius: '8px', fontWeight: '600', textDecoration: 'none', fontSize: '0.85rem' }}>
+                Sign In
+              </Link>
+            )}
           </div>
         </header>
 
@@ -327,11 +402,11 @@ const EnglishPractice = () => {
                 <div className="header-stats">
                   <div className="stat-pill hover-lift">
                     <Flame size={16} color="#059669" />
-                    <div className="pill-text"><strong>12</strong><span>Day Streak</span></div>
+                    <div className="pill-text"><strong>{userProfile ? userProfile.streak : 0}</strong><span>Day Streak</span></div>
                   </div>
                   <div className="stat-pill hover-lift">
                     <Award size={16} color="#059669" />
-                    <div className="pill-text"><strong>{score}</strong><span>Total XP</span></div>
+                    <div className="pill-text"><strong>{userProfile ? userProfile.totalXP + score : score}</strong><span>Total XP</span></div>
                   </div>
                 </div>
               </div>

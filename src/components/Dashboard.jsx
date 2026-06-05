@@ -9,14 +9,36 @@ import {
 } from 'lucide-react';
 
 const Dashboard = () => {
-  const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('currentUser')));
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (currentUser) {
-      setUser(currentUser);
-    }
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          setLoading(false);
+          return;
+        }
+        const res = await fetch('http://localhost:5000/api/profile', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUser();
   }, []);
+
+  if (loading) {
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Loading...</div>;
+  }
 
   if (!user) {
     return (
@@ -110,25 +132,21 @@ const Dashboard = () => {
                   <div className="donut-chart">
                     <svg viewBox="0 0 36 36" className="circular-chart green">
                       <path className="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                      <path className="circle" strokeDasharray="75, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                      <path className="circle" strokeDasharray={`${Math.min(user.totalXP / 10, 100)}, 100`} d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                     </svg>
                     <div className="donut-text">
-                      <strong>75%</strong>
+                      <strong>{Math.min(Math.floor(user.totalXP / 10), 100)}%</strong>
                       <span>Overall Progress</span>
                     </div>
                   </div>
                   <div className="progress-bars">
                     <div className="bar-row">
-                      <div className="bar-labels"><span>Modules Completed</span><span>12 / 16</span></div>
-                      <div className="bar-track"><div className="bar-fill" style={{ width: '75%' }}></div></div>
+                      <div className="bar-labels"><span>Total XP</span><span>{user.totalXP}</span></div>
+                      <div className="bar-track"><div className="bar-fill" style={{ width: `${Math.min(user.totalXP / 10, 100)}%` }}></div></div>
                     </div>
                     <div className="bar-row">
-                      <div className="bar-labels"><span>Projects Built</span><span>48 / 64</span></div>
-                      <div className="bar-track"><div className="bar-fill" style={{ width: '75%' }}></div></div>
-                    </div>
-                    <div className="bar-row">
-                      <div className="bar-labels"><span>Algorithms Solved</span><span>36 / 48</span></div>
-                      <div className="bar-track"><div className="bar-fill" style={{ width: '75%' }}></div></div>
+                      <div className="bar-labels"><span>Modules Completed</span><span>{user.totalXP > 0 ? Math.floor(user.totalXP / 50) : 0}</span></div>
+                      <div className="bar-track"><div className="bar-fill" style={{ width: `${user.totalXP > 0 ? Math.min((user.totalXP / 50) * 10, 100) : 0}%` }}></div></div>
                     </div>
                   </div>
                 </div>
@@ -141,18 +159,10 @@ const Dashboard = () => {
                   <Flame size={16} color="#f97316" />
                 </div>
                 <div className="streak-stats">
-                  <h2>12 <span>Days</span></h2>
-                  <p>Keep it up! You're on fire.</p>
+                  <h2>{user.streak} <span>Days</span></h2>
+                  <p>{user.streak > 0 ? "Keep it up! You're on fire." : "Start learning today to build your streak!"}</p>
                 </div>
-                <div className="streak-graph">
-                  <div className="day-col"><div className="bar h-40 active"></div><span>M</span></div>
-                  <div className="day-col"><div className="bar h-60 active"></div><span>T</span></div>
-                  <div className="day-col"><div className="bar h-50 active"></div><span>W</span></div>
-                  <div className="day-col"><div className="bar h-80 active"></div><span>T</span></div>
-                  <div className="day-col"><div className="bar h-70 active"></div><span>F</span></div>
-                  <div className="day-col"><div className="bar h-20"></div><span>S</span></div>
-                  <div className="day-col"><div className="bar h-20"></div><span>S</span></div>
-                </div>
+
               </div>
             </div>
 
@@ -167,26 +177,26 @@ const Dashboard = () => {
                 <div className="skills-circles">
                   <div className="skill-item">
                     <div className="ring-container">
-                      <svg viewBox="0 0 36 36" className="circular-chart green"><path className="circle-bg" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /><path className="circle" strokeDasharray="85, 100" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /></svg>
-                      <span className="val">85%</span>
+                      <svg viewBox="0 0 36 36" className="circular-chart green"><path className="circle-bg" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /><path className="circle" strokeDasharray={user.englishPhase === 'Beginner' ? "10, 100" : "85, 100"} d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /></svg>
+                      <span className="val">{user.englishPhase === 'Beginner' ? "0%" : "85%"}</span>
                     </div>
-                    <div className="skill-label"><strong>English</strong><span>Advanced</span></div>
+                    <div className="skill-label"><strong>English</strong><span>{user.englishPhase}</span></div>
                   </div>
 
                   <div className="skill-item">
                     <div className="ring-container">
-                      <svg viewBox="0 0 36 36" className="circular-chart green"><path className="circle-bg" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /><path className="circle" strokeDasharray="75, 100" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /></svg>
-                      <span className="val">75%</span>
+                      <svg viewBox="0 0 36 36" className="circular-chart green"><path className="circle-bg" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /><path className="circle" strokeDasharray={user.mathsPhase === 'Beginner' ? "10, 100" : "75, 100"} d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /></svg>
+                      <span className="val">{user.mathsPhase === 'Beginner' ? "0%" : "75%"}</span>
                     </div>
-                    <div className="skill-label"><strong>Maths</strong><span>Advanced</span></div>
+                    <div className="skill-label"><strong>Maths</strong><span>{user.mathsPhase}</span></div>
                   </div>
 
                   <div className="skill-item">
                     <div className="ring-container">
-                      <svg viewBox="0 0 36 36" className="circular-chart green"><path className="circle-bg" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /><path className="circle" strokeDasharray="65, 100" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /></svg>
-                      <span className="val">65%</span>
+                      <svg viewBox="0 0 36 36" className="circular-chart green"><path className="circle-bg" d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /><path className="circle" strokeDasharray={user.aptitudePhase === 'Beginner' ? "10, 100" : "65, 100"} d="M18 2 a 16 16 0 0 1 0 32 a 16 16 0 0 1 0 -32" /></svg>
+                      <span className="val">{user.aptitudePhase === 'Beginner' ? "0%" : "65%"}</span>
                     </div>
-                    <div className="skill-label"><strong>Aptitude</strong><span>Intermediate</span></div>
+                    <div className="skill-label"><strong>Aptitude</strong><span>{user.aptitudePhase}</span></div>
                   </div>
                 </div>
               </div>
@@ -198,96 +208,24 @@ const Dashboard = () => {
                   <Link to="/leaderboard" className="text-link">View Leaderboard &rarr;</Link>
                 </div>
                 <div className="achievements-list">
-                  <div className="ach-item">
-                    <div className="ach-icon bg-orange"><Star size={12} color="white" /></div>
-                    <div className="ach-text"><strong>Algorithm Ace</strong><span>Perfect score on Graphs</span></div>
-                    <div className="ach-time">2h</div>
-                  </div>
-                  <div className="ach-item">
-                    <div className="ach-icon bg-red"><Flame size={12} color="white" /></div>
-                    <div className="ach-text"><strong>Streak Achiever</strong><span>12 day streak</span></div>
-                    <div className="ach-time">1d</div>
-                  </div>
-                  <div className="ach-item">
-                    <div className="ach-icon bg-green"><Fast size={12} color="white" /></div>
-                    <div className="ach-text"><strong>Grammar Pro</strong><span>Scored 100% on test</span></div>
-                    <div className="ach-time">2d</div>
-                  </div>
+                  {user.totalXP > 0 ? (
+                    <>
+                      <div className="ach-item">
+                        <div className="ach-icon bg-orange"><Star size={12} color="white" /></div>
+                        <div className="ach-text"><strong>First Steps</strong><span>Earned your first XP</span></div>
+                        <div className="ach-time">Recently</div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="text-gray" style={{fontSize: '0.9rem', padding: '1rem'}}>
+                      Complete your first module to earn achievements!
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* Row 3: Recent Assignments */}
-            <div className="assignments-section">
-              <div className="card-header-flex" style={{ marginBottom: '0.8rem' }}>
-                <div>
-                  <h3 style={{ margin: 0 }}>Recent Assignments</h3>
-                  <span className="subtitle-sm">Track your deadlines and grades</span>
-                </div>
-                <Link to="/assignments" className="text-link">View All Assignments &rarr;</Link>
-              </div>
 
-              <div className="assign-cards">
-
-                {/* Urgent Assignment */}
-                <div className="dash-card assign-card hover-lift">
-                  <div className="assign-top">
-                    <span className="badge pending">Due Today</span>
-                    <Clock size={14} className="text-orange flex-shrink-0" />
-                  </div>
-                  <div className="assign-body">
-                    <h4>Advanced Calculus Quiz</h4>
-                    <div className="assign-meta">
-                      <span>Maths</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Upcoming Assignment */}
-                <div className="dash-card assign-card hover-lift">
-                  <div className="assign-top">
-                    <span className="badge upcoming">In 2 Days</span>
-                    <Clock size={14} className="text-blue flex-shrink-0" />
-                  </div>
-                  <div className="assign-body">
-                    <h4>Logical Reasoning Mock</h4>
-                    <div className="assign-meta">
-                      <span>Aptitude</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Graded Assignment */}
-                <div className="dash-card assign-card hover-lift">
-                  <div className="assign-top">
-                    <span className="badge graded">Graded</span>
-                    <CheckCircle size={14} className="text-green flex-shrink-0" />
-                  </div>
-                  <div className="assign-body">
-                    <h4>Essay: Global Warming</h4>
-                    <div className="assign-meta">
-                      <span>English</span>
-                      <strong className="score-text">95/100</strong>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Submitted Assignment */}
-                <div className="dash-card assign-card hover-lift">
-                  <div className="assign-top">
-                    <span className="badge submitted">Submitted</span>
-                    <FileText size={14} className="text-gray flex-shrink-0" />
-                  </div>
-                  <div className="assign-body">
-                    <h4>Speed Math Worksheet</h4>
-                    <div className="assign-meta">
-                      <span>Maths</span>
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
 
           </div>
 
@@ -301,7 +239,7 @@ const Dashboard = () => {
 
               <div className="ai-chat-area">
                 <div className="chat-bubble">
-                  Hi Swayam! 👋<br />Ready to optimize your math skills or practice english grammar today?
+                  Hi {user ? user.name.split(' ')[0] : 'Learner'}! 👋<br />Ready to optimize your math skills or practice english grammar today?
                 </div>
 
                 {/* PROPERLY CONTAINED SCALED ROBOT */}

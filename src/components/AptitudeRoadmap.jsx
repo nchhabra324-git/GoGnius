@@ -93,11 +93,27 @@ const AptitudeRoadmap = () => {
           
           <div className="profile-nav-base">
             <Bell size={18} className="text-gray cursor-pointer hover-effect" />
-            <div className="profile-btn-base">
-              <div className="avatar-img-base"></div>
-              <span>Swayam</span>
-              <ChevronDown size={14} className="text-gray"/>
-            </div>
+            {(() => {
+              const uStr = localStorage.getItem('currentUser');
+              const u = uStr ? JSON.parse(uStr) : null;
+              return u ? (
+                <Link to="/profile" className="profile-btn-base" style={{textDecoration: 'none'}}>
+                  {u.photo ? (
+                     <img src={u.photo} alt="Profile" className="avatar-img-base" style={{objectFit: 'cover'}} />
+                  ) : (
+                     <div className="avatar-img-base" style={{background: 'linear-gradient(135deg, #3b82f6, #059669)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 'bold'}}>
+                       {u.name.charAt(0).toUpperCase()}
+                     </div>
+                  )}
+                  <span>{u.name.split(' ')[0]}</span>
+                  <ChevronDown size={14} className="text-gray"/>
+                </Link>
+              ) : (
+                <Link to="/auth" style={{ background: '#0f172a', color: 'white', padding: '0.5rem 1.2rem', borderRadius: '8px', fontWeight: '600', textDecoration: 'none', fontSize: '0.85rem' }}>
+                  Sign In
+                </Link>
+              );
+            })()}
           </div>
         </header>
 

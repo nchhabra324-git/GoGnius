@@ -8,28 +8,53 @@ const Profile = () => {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
-    if (currentUser) {
-      setUser(currentUser);
-    } else {
-      navigate('/auth');
-    }
+    const fetchProfile = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          navigate('/auth');
+          return;
+        }
+        const res = await fetch('http://localhost:5000/api/profile', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data);
+        } else {
+          navigate('/auth');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchProfile();
   }, [navigate]);
 
-  const handlePhotoUpload = (e) => {
+  const handlePhotoUpload = async (e) => {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = (e) => {
-        const updatedUser = { ...user, photo: e.target.result };
-        setUser(updatedUser);
-        localStorage.setItem('currentUser', JSON.stringify(updatedUser));
+      reader.onload = async (e) => {
+        const base64Photo = e.target.result;
+        try {
+          const token = localStorage.getItem('token');
+          await fetch('http://localhost:5000/api/profile', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+            body: JSON.stringify({ photo: base64Photo })
+          });
+          setUser({ ...user, photo: base64Photo });
+        } catch (err) {
+          console.error(err);
+        }
       };
       reader.readAsDataURL(file);
     }
   };
 
   const handleLogout = () => {
+    localStorage.removeItem('token');
     localStorage.removeItem('currentUser');
     navigate('/');
   };

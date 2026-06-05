@@ -27,24 +27,51 @@ const AdminPanel = () => {
   const [wotdStatus, setWotdStatus] = useState('');
 
   React.useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem('wordOfTheDay'));
-    if (saved) {
-      setWotdWord(saved.word || '');
-      setWotdPhonetic(saved.phonetic || '');
-      setWotdDef(saved.def || '');
-      setWotdExample(saved.example || '');
-    }
+    const fetchWotd = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('http://localhost:5000/api/wotd', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const saved = await res.json();
+          setWotdWord(saved.word || '');
+          setWotdPhonetic(saved.phonetic || '');
+          setWotdDef(saved.def || '');
+          setWotdExample(saved.example || '');
+        }
+      } catch (err) {
+        console.error("Failed to fetch WOTD");
+      }
+    };
+    fetchWotd();
   }, []);
 
-  const handleWotdSave = () => {
-    const wotdData = {
-      word: wotdWord,
-      phonetic: wotdPhonetic,
-      def: wotdDef,
-      example: wotdExample
-    };
-    localStorage.setItem('wordOfTheDay', JSON.stringify(wotdData));
-    setWotdStatus('Saved successfully!');
+  const handleWotdSave = async () => {
+    try {
+      const wotdData = {
+        word: wotdWord,
+        phonetic: wotdPhonetic,
+        def: wotdDef,
+        example: wotdExample
+      };
+      const token = localStorage.getItem('token');
+      const res = await fetch('http://localhost:5000/api/wotd/upload', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(wotdData)
+      });
+      if (res.ok) {
+        setWotdStatus('Saved successfully to database!');
+      } else {
+        setWotdStatus('Failed to save to database.');
+      }
+    } catch (err) {
+      setWotdStatus('Network error.');
+    }
     setTimeout(() => setWotdStatus(''), 3000);
   };
 
@@ -60,7 +87,7 @@ const AdminPanel = () => {
     setUploadStatus(null);
 
     const reader = new FileReader();
-    reader.onload = (event) => {
+    reader.onload = async (event) => {
       try {
         const jsonData = JSON.parse(event.target.result);
         
@@ -68,13 +95,31 @@ const AdminPanel = () => {
           throw new Error("Invalid format. Expected an array of question objects.");
         }
 
-        // SAVE TO LOCAL STORAGE USING EXACT TOPIC NAME
-        localStorage.setItem(`quiz_${selectedTopic}`, JSON.stringify(jsonData));
+        const token = localStorage.getItem('token');
+        const chapterObj = availableChapters.find(c => c.chapter === selectedChapter);
         
-        setUploadStatus({ 
-          type: 'success', 
-          msg: `Successfully uploaded ${jsonData.length} questions to Topic "${selectedTopic}"!` 
+        const response = await fetch('http://localhost:5000/api/quiz/upload', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            subject: 'English',
+            chapterId: chapterObj ? chapterObj.id : null,
+            topic: selectedTopic,
+            questions: jsonData
+          })
         });
+
+        if (response.ok) {
+          setUploadStatus({ 
+            type: 'success', 
+            msg: `Successfully uploaded ${jsonData.length} questions to Topic "${selectedTopic}"!` 
+          });
+        } else {
+          setUploadStatus({ type: 'error', msg: "Database save failed." });
+        }
         
         e.target.value = null;
       } catch (error) {

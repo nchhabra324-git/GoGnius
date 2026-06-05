@@ -19,36 +19,31 @@ const Auth = () => {
     setFormData({...formData, [e.target.name]: e.target.value});
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isLogin) {
-      // Dummy login logic
-      const user = {
-        name: formData.email.split('@')[0],
-        email: formData.email,
-        phone: 'Not provided',
-        photo: null
-      };
+    try {
+      const endpoint = isLogin ? 'http://localhost:5000/api/auth/login' : 'http://localhost:5000/api/auth/register';
+      const body = isLogin 
+        ? { email: formData.email, password: formData.password }
+        : { name: formData.name, email: formData.email, phone: formData.phone, password: formData.password, role: 'student' };
+        
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
       
-      // If there's an existing user in localStorage, don't overwrite if it's the same email
-      const existingUser = JSON.parse(localStorage.getItem('currentUser'));
-      if (existingUser && existingUser.email === formData.email) {
-        // Keep existing profile data
+      const data = await response.json();
+      if (response.ok) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('currentUser', JSON.stringify(data.user));
+        navigate('/');
       } else {
-        localStorage.setItem('currentUser', JSON.stringify(user));
+        alert(data.message || data.error || 'Authentication failed');
       }
-      
-      navigate('/');
-    } else {
-      // Dummy register logic
-      const user = {
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        photo: null
-      };
-      localStorage.setItem('currentUser', JSON.stringify(user));
-      navigate('/');
+    } catch (err) {
+      console.error(err);
+      alert('Network error. Is the backend running?');
     }
   };
 

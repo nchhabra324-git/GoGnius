@@ -8,20 +8,20 @@ import {
 
 const ComingSoon = ({ pageName = "This Feature" }) => {
   return (
-    <div className="dash-layout">
+    <div className="layout-base">
       
       {/* --- Standard Sidebar --- */}
-      <aside className="dash-sidebar">
-        <Link to="/" className="dash-logo" style={{textDecoration: "none"}}>Go<span className="text-green">Gnius</span></Link>
-        <nav className="dash-nav">
-          <Link to="/dashboard" className="dash-nav-item"><Home size={18} /> Dashboard</Link>
-          <Link to="/learning" className="dash-nav-item"><BookOpen size={18} /> My Learning</Link>
-          <Link to="/assignments" className={`dash-nav-item ${pageName === 'Assignments' ? 'active' : ''}`}><FileText size={18} /> Assignments</Link>
-          <Link to="/leaderboard" className={`dash-nav-item ${pageName === 'Leaderboard' ? 'active' : ''}`}><Trophy size={18} /> Leaderboard</Link>
-          <Link to="/challenges" className={`dash-nav-item ${pageName === 'Challenges' ? 'active' : ''}`}><Target size={18} /> Challenges</Link>
-          <Link to="/performance" className={`dash-nav-item ${pageName === 'Performance' ? 'active' : ''}`}><Activity size={18} /> Performance</Link>
+      <aside className="sidebar-base">
+        <Link to="/" className="logo-base" style={{textDecoration: "none"}}>Go<span className="text-green">Gnius</span></Link>
+        <nav className="nav-base">
+          <Link to="/dashboard" className="nav-item-base"><Home size={18} /> Dashboard</Link>
+          <Link to="/learning" className="nav-item-base"><BookOpen size={18} /> My Learning</Link>
+          <Link to="/assignments" className={`nav-item-base ${pageName === 'Assignments' ? 'active' : ''}`}><FileText size={18} /> Assignments</Link>
+          <Link to="/leaderboard" className={`nav-item-base ${pageName === 'Leaderboard' ? 'active' : ''}`}><Trophy size={18} /> Leaderboard</Link>
+          <Link to="/challenges" className={`nav-item-base ${pageName === 'Challenges' ? 'active' : ''}`}><Target size={18} /> Challenges</Link>
+          <Link to="/performance" className={`nav-item-base ${pageName === 'Performance' ? 'active' : ''}`}><Activity size={18} /> Performance</Link>
         </nav>
-        <div className="dash-premium">
+        <div className="premium-base">
           <Zap size={20} color="#059669" className="premium-icon" />
           <h4>Go Premium</h4>
           <p>Unlock elite features and accelerate your learning.</p>
@@ -30,21 +30,37 @@ const ComingSoon = ({ pageName = "This Feature" }) => {
       </aside>
 
       {/* --- Main Content Area --- */}
-      <main className="dash-main">
+      <main className="main-base">
         
         {/* Header */}
-        <header className="dash-header">
-          <div className="dash-search">
+        <header className="header-base">
+          <div className="search-base">
             <Search size={16} className="text-gray" />
             <input type="text" placeholder="Search for courses, skills or topics..." />
           </div>
-          <div className="dash-profile">
+          <div className="profile-nav-base">
             <Bell size={18} className="text-gray cursor-pointer hover-effect" />
-            <div className="profile-btn">
-              <div className="avatar-img"></div>
-              <span>Swayam</span>
-              <ChevronDown size={14} className="text-gray"/>
-            </div>
+            {(() => {
+              const uStr = localStorage.getItem('currentUser');
+              const u = uStr ? JSON.parse(uStr) : null;
+              return u ? (
+                <Link to="/profile" className="profile-btn-base" style={{textDecoration: 'none'}}>
+                  {u.photo ? (
+                     <img src={u.photo} alt="Profile" className="avatar-img-base" style={{objectFit: 'cover'}} />
+                  ) : (
+                     <div className="avatar-img-base" style={{background: 'linear-gradient(135deg, #3b82f6, #059669)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 'bold'}}>
+                       {u.name.charAt(0).toUpperCase()}
+                     </div>
+                  )}
+                  <span>{u.name.split(' ')[0]}</span>
+                  <ChevronDown size={14} className="text-gray"/>
+                </Link>
+              ) : (
+                <Link to="/auth" style={{ background: '#0f172a', color: 'white', padding: '0.5rem 1.2rem', borderRadius: '8px', fontWeight: '600', textDecoration: 'none', fontSize: '0.85rem' }}>
+                  Sign In
+                </Link>
+              );
+            })()}
           </div>
         </header>
 
@@ -53,7 +69,7 @@ const ComingSoon = ({ pageName = "This Feature" }) => {
           <div className="coming-soon-card hover-lift">
             
             <div className="icon-glow-ring">
-              <Rocket size={48} className="floating-rocket text-blue" />
+              <Rocket size={48} className="floating-rocket" />
             </div>
             
             <h1 className="cs-title">Coming Soon</h1>
@@ -67,7 +83,7 @@ const ComingSoon = ({ pageName = "This Feature" }) => {
             </div>
             <span className="cs-status-text">Development in progress... 85%</span>
 
-            <Link to="/dashboard" className="btn-solid-blue cs-back-btn">
+            <Link to="/dashboard" className="cs-back-btn">
               <ArrowLeft size={18} /> Return to Dashboard
             </Link>
             

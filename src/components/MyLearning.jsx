@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import './MyLearning.css';
 import { 
@@ -7,6 +7,26 @@ import {
 } from 'lucide-react';
 
 const MyLearning = () => {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        if (!token) return;
+        const res = await fetch('http://localhost:5000/api/profile', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    };
+    fetchUser();
+  }, []);
   return (
     <div className="layout-base">
       
@@ -40,11 +60,27 @@ const MyLearning = () => {
           </div>
           <div className="profile-nav-base">
             <Bell size={18} className="text-gray cursor-pointer hover-effect" />
-            <div className="profile-btn-base">
-              <div className="avatar-img-base"></div>
-              <span>Swayam</span>
-              <ChevronDown size={14} className="text-gray"/>
-            </div>
+            {(() => {
+              const uStr = localStorage.getItem('currentUser');
+              const u = uStr ? JSON.parse(uStr) : null;
+              return u ? (
+                <Link to="/profile" className="profile-btn-base" style={{textDecoration: 'none'}}>
+                  {u.photo ? (
+                     <img src={u.photo} alt="Profile" className="avatar-img-base" style={{objectFit: 'cover'}} />
+                  ) : (
+                     <div className="avatar-img-base" style={{background: 'linear-gradient(135deg, #3b82f6, #059669)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', fontWeight: 'bold'}}>
+                       {u.name.charAt(0).toUpperCase()}
+                     </div>
+                  )}
+                  <span>{u.name.split(' ')[0]}</span>
+                  <ChevronDown size={14} className="text-gray"/>
+                </Link>
+              ) : (
+                <Link to="/auth" style={{ background: '#0f172a', color: 'white', padding: '0.5rem 1.2rem', borderRadius: '8px', fontWeight: '600', textDecoration: 'none', fontSize: '0.85rem' }}>
+                  Sign In
+                </Link>
+              );
+            })()}
           </div>
         </header>
 
@@ -59,11 +95,11 @@ const MyLearning = () => {
             <div className="header-stats">
               <div className="stat-pill hover-lift">
                 <Flame size={16} color="#059669" />
-                <div className="pill-text"><strong>12</strong><span>Day Streak</span></div>
+                <div className="pill-text"><strong>{user ? user.streak : 0}</strong><span>Day Streak</span></div>
               </div>
               <div className="stat-pill hover-lift">
                 <Award size={16} color="#059669" />
-                <div className="pill-text"><strong>Advanced</strong><span>Current Batch</span></div>
+                <div className="pill-text"><strong>{user ? user.englishPhase : "Beginner"}</strong><span>Current Batch</span></div>
               </div>
             </div>
           </div>
@@ -84,8 +120,8 @@ const MyLearning = () => {
                 <p>Next Module: Present Perfect Tense & Vocabulary</p>
               </div>
               <div className="l-card-progress">
-                <div className="p-bar"><div className="p-fill english-bg" style={{width: '45%'}}></div></div>
-                <span>45%</span>
+                <div className="p-bar"><div className="p-fill english-bg" style={{width: `${user && user.totalXP > 0 ? Math.min(user.totalXP/10, 100) : 0}%`}}></div></div>
+                <span>{user && user.totalXP > 0 ? Math.min(Math.floor(user.totalXP/10), 100) : 0}%</span>
               </div>
               <div className="l-card-actions">
                 <Link to="/roadmap/english" className="btn-outline"><Map size={14} /> View Roadmap</Link>
@@ -106,8 +142,8 @@ const MyLearning = () => {
                 <p>Next Module: Introduction to Calculus & Limits</p>
               </div>
               <div className="l-card-progress">
-                <div className="p-bar"><div className="p-fill maths-bg" style={{width: '60%'}}></div></div>
-                <span>60%</span>
+                <div className="p-bar"><div className="p-fill maths-bg" style={{width: `${user && user.totalXP > 0 ? Math.min(user.totalXP/10, 100) : 0}%`}}></div></div>
+                <span>{user && user.totalXP > 0 ? Math.min(Math.floor(user.totalXP/10), 100) : 0}%</span>
               </div>
               <div className="l-card-actions">
                 <Link to="/roadmap/maths" className="btn-outline"><Map size={14} /> View Roadmap</Link>
@@ -128,8 +164,8 @@ const MyLearning = () => {
                 <p>Next Module: Syllogisms & Pattern Recognition</p>
               </div>
               <div className="l-card-progress">
-                <div className="p-bar"><div className="p-fill apt-bg" style={{width: '30%'}}></div></div>
-                <span>30%</span>
+                <div className="p-bar"><div className="p-fill apt-bg" style={{width: `${user && user.totalXP > 0 ? Math.min(user.totalXP/10, 100) : 0}%`}}></div></div>
+                <span>{user && user.totalXP > 0 ? Math.min(Math.floor(user.totalXP/10), 100) : 0}%</span>
               </div>
               <div className="l-card-actions">
                 <Link to="/roadmap/aptitude" className="btn-outline"><Map size={14} /> View Roadmap</Link>
